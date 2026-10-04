@@ -1,63 +1,50 @@
 package com.force.employee_management.employee.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-public class EmployeeRequest {
+public class EmployeeResponse {
 
-    @NotBlank
+    private Long id;
     private String employeeCode;
-
-    @NotBlank
     private String fullName;
-
-    @NotBlank
     private String fatherName;
-
-    @NotNull
     private LocalDate dateOfBirth;
-
     private String gender;
-
-    @NotBlank
     private String mobileNumber;
-
-    @Email
     private String email;
-
-    @NotBlank
     private String currentAddress;
-
-    @NotBlank
     private String permanentAddress;
-
-    @NotBlank
     private String designation;
-
-    @NotBlank
     private String department;
-
     private String skillSet;
-
-    @NotNull
     private LocalDate dateOfJoining;
-
-    @NotBlank
     private String employmentStatus;
-
     private String reportingManager;
-
     private String workLocation;
-
-    @NotNull
     private BigDecimal salary;
-
-    @NotBlank
     private String salaryType;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    // Generate getters and setters
+
+    public String getFatherName() {
+        return fatherName;
+    }
+
+    public void setFatherName(String fatherName) {
+        this.fatherName = fatherName;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public String getEmployeeCode() {
         return employeeCode;
@@ -73,14 +60,6 @@ public class EmployeeRequest {
 
     public void setFullName(String fullName) {
         this.fullName = fullName;
-    }
-
-    public String getFatherName() {
-        return fatherName;
-    }
-
-    public void setFatherName(String fatherName) {
-        this.fatherName = fatherName;
     }
 
     public LocalDate getDateOfBirth() {
@@ -201,5 +180,21 @@ public class EmployeeRequest {
 
     public void setSalaryType(String salaryType) {
         this.salaryType = salaryType;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

@@ -1,200 +1,57 @@
 package com.force.employee_management.attendance.dto;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
-public class EmployeeResponse {
+public class AttendanceResponse {
 
     private Long id;
+    private Long employeeId;
     private String employeeCode;
-    private String fullName;
-    private String fatherName;
-    private LocalDate dateOfBirth;
-    private String gender;
-    private String mobileNumber;
-    private String email;
-    private String currentAddress;
-    private String permanentAddress;
+    private String employeeName;
     private String designation;
     private String department;
-    private String skillSet;
-    private LocalDate dateOfJoining;
-    private String employmentStatus;
-    private String reportingManager;
-    private String workLocation;
-    private BigDecimal salary;
-    private String salaryType;
+    private LocalDate attendanceDate;
+    private LocalTime checkIn;
+    private LocalTime checkOut;
+    private String status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    // Generate getters and setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public String getFatherName() {
-        return fatherName;
-    }
+    public Long getEmployeeId() { return employeeId; }
+    public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
 
-    public void setFatherName(String fatherName) {
-        this.fatherName = fatherName;
-    }
+    public String getEmployeeCode() { return employeeCode; }
+    public void setEmployeeCode(String employeeCode) { this.employeeCode = employeeCode; }
 
-    public Long getId() {
-        return id;
-    }
+    public String getEmployeeName() { return employeeName; }
+    public void setEmployeeName(String employeeName) { this.employeeName = employeeName; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public String getDesignation() { return designation; }
+    public void setDesignation(String designation) { this.designation = designation; }
 
-    public String getEmployeeCode() {
-        return employeeCode;
-    }
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
 
-    public void setEmployeeCode(String employeeCode) {
-        this.employeeCode = employeeCode;
-    }
+    public LocalDate getAttendanceDate() { return attendanceDate; }
+    public void setAttendanceDate(LocalDate attendanceDate) { this.attendanceDate = attendanceDate; }
 
-    public String getFullName() {
-        return fullName;
-    }
+    public LocalTime getCheckIn() { return checkIn; }
+    public void setCheckIn(LocalTime checkIn) { this.checkIn = checkIn; }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
+    public LocalTime getCheckOut() { return checkOut; }
+    public void setCheckOut(LocalTime checkOut) { this.checkOut = checkOut; }
 
-    public LocalDate getDateOfBirth() {
-        return dateOfBirth;
-    }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 
-    public void setDateOfBirth(LocalDate dateOfBirth) {
-        this.dateOfBirth = dateOfBirth;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    public String getGender() {
-        return gender;
-    }
-
-    public void setGender(String gender) {
-        this.gender = gender;
-    }
-
-    public String getMobileNumber() {
-        return mobileNumber;
-    }
-
-    public void setMobileNumber(String mobileNumber) {
-        this.mobileNumber = mobileNumber;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getCurrentAddress() {
-        return currentAddress;
-    }
-
-    public void setCurrentAddress(String currentAddress) {
-        this.currentAddress = currentAddress;
-    }
-
-    public String getPermanentAddress() {
-        return permanentAddress;
-    }
-
-    public void setPermanentAddress(String permanentAddress) {
-        this.permanentAddress = permanentAddress;
-    }
-
-    public String getDesignation() {
-        return designation;
-    }
-
-    public void setDesignation(String designation) {
-        this.designation = designation;
-    }
-
-    public String getDepartment() {
-        return department;
-    }
-
-    public void setDepartment(String department) {
-        this.department = department;
-    }
-
-    public String getSkillSet() {
-        return skillSet;
-    }
-
-    public void setSkillSet(String skillSet) {
-        this.skillSet = skillSet;
-    }
-
-    public LocalDate getDateOfJoining() {
-        return dateOfJoining;
-    }
-
-    public void setDateOfJoining(LocalDate dateOfJoining) {
-        this.dateOfJoining = dateOfJoining;
-    }
-
-    public String getEmploymentStatus() {
-        return employmentStatus;
-    }
-
-    public void setEmploymentStatus(String employmentStatus) {
-        this.employmentStatus = employmentStatus;
-    }
-
-    public String getReportingManager() {
-        return reportingManager;
-    }
-
-    public void setReportingManager(String reportingManager) {
-        this.reportingManager = reportingManager;
-    }
-
-    public String getWorkLocation() {
-        return workLocation;
-    }
-
-    public void setWorkLocation(String workLocation) {
-        this.workLocation = workLocation;
-    }
-
-    public BigDecimal getSalary() {
-        return salary;
-    }
-
-    public void setSalary(BigDecimal salary) {
-        this.salary = salary;
-    }
-
-    public String getSalaryType() {
-        return salaryType;
-    }
-
-    public void setSalaryType(String salaryType) {
-        this.salaryType = salaryType;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

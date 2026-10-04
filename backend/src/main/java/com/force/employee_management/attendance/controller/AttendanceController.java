@@ -1,63 +1,66 @@
 package com.force.employee_management.attendance.controller;
 
-import com.force.employee_management.employee.dto.EmployeeRequest;
-import com.force.employee_management.employee.dto.EmployeeResponse;
-import com.force.employee_management.employee.service.EmployeeService;
+import com.force.employee_management.attendance.dto.AttendanceRequest;
+import com.force.employee_management.attendance.dto.AttendanceResponse;
+import com.force.employee_management.attendance.service.AttendanceService;
+
 import jakarta.validation.Valid;
+
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/employees")
-public class EmployeeController {
+@RequestMapping("/api/attendance")
+public class AttendanceController {
 
-    private final EmployeeService employeeService;
+    private final AttendanceService attendanceService;
 
-    public EmployeeController(EmployeeService employeeService) {
-        this.employeeService = employeeService;
-    }
-
-    @PostMapping
-    public ResponseEntity<EmployeeResponse> createEmployee(
-            @Valid @RequestBody EmployeeRequest request) {
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(employeeService.createEmployee(request));
+    public AttendanceController(AttendanceService attendanceService) {
+        this.attendanceService = attendanceService;
     }
 
     @GetMapping
-    public ResponseEntity<List<EmployeeResponse>> getAllEmployees() {
-
-        return ResponseEntity.ok(employeeService.getAllEmployees());
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<EmployeeResponse> getEmployeeById(
-            @PathVariable Long id) {
-
-        return ResponseEntity.ok(employeeService.getEmployeeById(id));
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<EmployeeResponse> updateEmployee(
-            @PathVariable Long id,
-            @Valid @RequestBody EmployeeRequest request) {
-
+    public ResponseEntity<List<AttendanceResponse>> getAttendanceByDate(
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate date
+    ) {
         return ResponseEntity.ok(
-                employeeService.updateEmployee(id, request)
+                attendanceService.getAttendanceByDate(date)
         );
     }
 
-    @PatchMapping("/{id}/deactivate")
-    public ResponseEntity<Void> deactivateEmployee(
-            @PathVariable Long id) {
+    @GetMapping("/employee/{employeeId}")
+    public ResponseEntity<List<AttendanceResponse>> getEmployeeAttendance(
+            @PathVariable Long employeeId
+    ) {
+        return ResponseEntity.ok(
+                attendanceService.getEmployeeAttendance(employeeId)
+        );
+    }
 
-        employeeService.deactivateEmployee(id);
+    @PostMapping
+    public ResponseEntity<AttendanceResponse> createAttendance(
+            @Valid @RequestBody AttendanceRequest request
+    ) {
+        AttendanceResponse response =
+                attendanceService.createAttendance(request);
 
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<AttendanceResponse> updateAttendance(
+            @PathVariable Long id,
+            @Valid @RequestBody AttendanceRequest request
+    ) {
+        return ResponseEntity.ok(
+                attendanceService.updateAttendance(id, request)
+        );
     }
 }

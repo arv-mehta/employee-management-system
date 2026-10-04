@@ -1,205 +1,62 @@
 package com.force.employee_management.attendance.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 
-public class EmployeeRequest {
+public class AttendanceRequest {
 
-    @NotBlank
-    private String employeeCode;
+    @NotNull(message = "Employee ID is required")
+    private Long employeeId;
 
-    @NotBlank
-    private String fullName;
+    @NotNull(message = "Attendance date is required")
+    private LocalDate attendanceDate;
 
-    @NotBlank
-    private String fatherName;
+    private LocalTime checkIn;
 
-    @NotNull
-    private LocalDate dateOfBirth;
+    private LocalTime checkOut;
 
-    private String gender;
+    @NotNull(message = "Attendance status is required")
+    private String status;
 
-    @NotBlank
-    private String mobileNumber;
-
-    @Email
-    private String email;
-
-    @NotBlank
-    private String currentAddress;
-
-    @NotBlank
-    private String permanentAddress;
-
-    @NotBlank
-    private String designation;
-
-    @NotBlank
-    private String department;
-
-    private String skillSet;
-
-    @NotNull
-    private LocalDate dateOfJoining;
-
-    @NotBlank
-    private String employmentStatus;
-
-    private String reportingManager;
-
-    private String workLocation;
-
-    @NotNull
-    private BigDecimal salary;
-
-    @NotBlank
-    private String salaryType;
-
-    public String getEmployeeCode() {
-        return employeeCode;
+    public Long getEmployeeId() {
+        return employeeId;
     }
 
-    public void setEmployeeCode(String employeeCode) {
-        this.employeeCode = employeeCode;
+    public void setEmployeeId(Long employeeId) {
+        this.employeeId = employeeId;
     }
 
-    public String getFullName() {
-        return fullName;
+    public LocalDate getAttendanceDate() {
+        return attendanceDate;
     }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
+    public void setAttendanceDate(LocalDate attendanceDate) {
+        this.attendanceDate = attendanceDate;
     }
 
-    public String getFatherName() {
-        return fatherName;
+    public LocalTime getCheckIn() {
+        return checkIn;
     }
 
-    public void setFatherName(String fatherName) {
-        this.fatherName = fatherName;
+    public void setCheckIn(LocalTime checkIn) {
+        this.checkIn = checkIn;
     }
 
-    public LocalDate getDateOfBirth() {
-        return dateOfBirth;
+    public LocalTime getCheckOut() {
+        return checkOut;
     }
 
-    public void setDateOfBirth(LocalDate dateOfBirth) {
-        this.dateOfBirth = dateOfBirth;
+    public void setCheckOut(LocalTime checkOut) {
+        this.checkOut = checkOut;
     }
 
-    public String getGender() {
-        return gender;
+    public String getStatus() {
+        return status;
     }
 
-    public void setGender(String gender) {
-        this.gender = gender;
-    }
-
-    public String getMobileNumber() {
-        return mobileNumber;
-    }
-
-    public void setMobileNumber(String mobileNumber) {
-        this.mobileNumber = mobileNumber;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getCurrentAddress() {
-        return currentAddress;
-    }
-
-    public void setCurrentAddress(String currentAddress) {
-        this.currentAddress = currentAddress;
-    }
-
-    public String getPermanentAddress() {
-        return permanentAddress;
-    }
-
-    public void setPermanentAddress(String permanentAddress) {
-        this.permanentAddress = permanentAddress;
-    }
-
-    public String getDesignation() {
-        return designation;
-    }
-
-    public void setDesignation(String designation) {
-        this.designation = designation;
-    }
-
-    public String getDepartment() {
-        return department;
-    }
-
-    public void setDepartment(String department) {
-        this.department = department;
-    }
-
-    public String getSkillSet() {
-        return skillSet;
-    }
-
-    public void setSkillSet(String skillSet) {
-        this.skillSet = skillSet;
-    }
-
-    public LocalDate getDateOfJoining() {
-        return dateOfJoining;
-    }
-
-    public void setDateOfJoining(LocalDate dateOfJoining) {
-        this.dateOfJoining = dateOfJoining;
-    }
-
-    public String getEmploymentStatus() {
-        return employmentStatus;
-    }
-
-    public void setEmploymentStatus(String employmentStatus) {
-        this.employmentStatus = employmentStatus;
-    }
-
-    public String getReportingManager() {
-        return reportingManager;
-    }
-
-    public void setReportingManager(String reportingManager) {
-        this.reportingManager = reportingManager;
-    }
-
-    public String getWorkLocation() {
-        return workLocation;
-    }
-
-    public void setWorkLocation(String workLocation) {
-        this.workLocation = workLocation;
-    }
-
-    public BigDecimal getSalary() {
-        return salary;
-    }
-
-    public void setSalary(BigDecimal salary) {
-        this.salary = salary;
-    }
-
-    public String getSalaryType() {
-        return salaryType;
-    }
-
-    public void setSalaryType(String salaryType) {
-        this.salaryType = salaryType;
+    public void setStatus(String status) {
+        this.status = status;
     }
 }

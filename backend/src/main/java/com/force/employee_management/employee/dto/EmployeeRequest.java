@@ -1,102 +1,63 @@
-package com.force.employee_management.employee.entity;
+package com.force.employee_management.employee.dto;
 
-import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
-@Entity
-@Table(
-        name = "employees",
-        uniqueConstraints = {
-                @UniqueConstraint(name = "uk_employee_code", columnNames = "employee_code"),
-                @UniqueConstraint(name = "uk_employee_mobile", columnNames = "mobile_number")
-        }
-)
-public class Employee {
+public class EmployeeRequest {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(name = "employee_code", nullable = false, unique = true)
+    @NotBlank
     private String employeeCode;
 
-    @Column(name = "full_name", nullable = false)
+    @NotBlank
     private String fullName;
 
-    @Column(name = "father_name", nullable = false)
+    @NotBlank
     private String fatherName;
 
-    @Column(name = "date_of_birth", nullable = false)
+    @NotNull
     private LocalDate dateOfBirth;
 
     private String gender;
 
-    @Column(name = "mobile_number", nullable = false, unique = true)
+    @NotBlank
     private String mobileNumber;
 
+    @Email
     private String email;
 
-    @Column(name = "current_address", nullable = false, columnDefinition = "TEXT")
+    @NotBlank
     private String currentAddress;
 
-    @Column(name = "permanent_address", nullable = false, columnDefinition = "TEXT")
+    @NotBlank
     private String permanentAddress;
 
-    @Column(nullable = false)
+    @NotBlank
     private String designation;
 
-    @Column(nullable = false)
+    @NotBlank
     private String department;
 
     private String skillSet;
 
-    @Column(name = "date_of_joining", nullable = false)
+    @NotNull
     private LocalDate dateOfJoining;
 
-    @Column(name = "employment_status", nullable = false)
+    @NotBlank
     private String employmentStatus;
 
-    @Column(name = "reporting_manager")
     private String reportingManager;
 
-    @Column(name = "work_location")
     private String workLocation;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @NotNull
     private BigDecimal salary;
 
-    @Column(name = "salary_type", nullable = false)
+    @NotBlank
     private String salaryType;
-
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    protected void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
-        createdAt = now;
-        updatedAt = now;
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
-    }
-
-    // Getters and setters
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
 
     public String getEmployeeCode() {
         return employeeCode;
@@ -240,13 +201,5 @@ public class Employee {
 
     public void setSalaryType(String salaryType) {
         this.salaryType = salaryType;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
     }
 }

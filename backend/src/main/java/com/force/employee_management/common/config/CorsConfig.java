@@ -1,4 +1,4 @@
-package com.force.employee_management.employee.config;
+package com.force.employee_management.common.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

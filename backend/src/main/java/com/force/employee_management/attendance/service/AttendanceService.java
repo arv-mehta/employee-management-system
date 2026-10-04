@@ -1,142 +1,160 @@
-package com.force.employee_management.employee.service;
+package com.force.employee_management.attendance.service;
 
-import com.force.employee_management.employee.dto.EmployeeRequest;
-import com.force.employee_management.employee.dto.EmployeeResponse;
+import com.force.employee_management.attendance.dto.AttendanceRequest;
+import com.force.employee_management.attendance.dto.AttendanceResponse;
+import com.force.employee_management.attendance.entity.Attendance;
+import com.force.employee_management.attendance.repository.AttendanceRepository;
 import com.force.employee_management.employee.entity.Employee;
 import com.force.employee_management.employee.repository.EmployeeRepository;
-import org.springframework.stereotype.Service;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
-public class EmployeeService {
+public class AttendanceService {
 
+    private final AttendanceRepository attendanceRepository;
     private final EmployeeRepository employeeRepository;
 
-    public EmployeeService(EmployeeRepository employeeRepository) {
+    public AttendanceService(
+            AttendanceRepository attendanceRepository,
+            EmployeeRepository employeeRepository
+    ) {
+        this.attendanceRepository = attendanceRepository;
         this.employeeRepository = employeeRepository;
     }
 
-    public EmployeeResponse createEmployee(EmployeeRequest request) {
-
-        if (employeeRepository.existsByEmployeeCode(request.getEmployeeCode())) {
-            throw new RuntimeException("Employee code already exists");
-        }
-
-        if (employeeRepository.existsByMobileNumber(request.getMobileNumber())) {
-            throw new RuntimeException("Mobile number already exists");
-        }
-
-        Employee employee = mapToEntity(request);
-
-        Employee savedEmployee = employeeRepository.save(employee);
-
-        return mapToResponse(savedEmployee);
-    }
-
-    public List<EmployeeResponse> getAllEmployees() {
-        return employeeRepository.findAll()
+    @Transactional(readOnly = true)
+    public List<AttendanceResponse> getAttendanceByDate(LocalDate date) {
+        return attendanceRepository.findByAttendanceDate(date)
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
     }
 
-    public EmployeeResponse getEmployeeById(Long id) {
+    @Transactional(readOnly = true)
+    public List<AttendanceResponse> getEmployeeAttendance(Long employeeId) {
+        if (!employeeRepository.existsById(employeeId)) {
+            throw new RuntimeException("Employee not found: " + employeeId);
+        }
 
-        Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
-
-        return mapToResponse(employee);
+        return attendanceRepository
+                .findByEmployeeIdOrderByAttendanceDateDesc(employeeId)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
-    public EmployeeResponse updateEmployee(Long id, EmployeeRequest request) {
+    @Transactional
+    public AttendanceResponse createAttendance(AttendanceRequest request) {
+        if (attendanceRepository.existsByEmployeeIdAndAttendanceDate(
+                request.getEmployeeId(),
+                request.getAttendanceDate()
+        )) {
+            throw new IllegalArgumentException(
+                    "Attendance already exists for this employee on this date"
+            );
+        }
 
-        Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+        Employee employee = employeeRepository.findById(request.getEmployeeId())
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Employee not found: " + request.getEmployeeId()
+                        )
+                );
 
-        employee.setEmployeeCode(request.getEmployeeCode());
-        employee.setFullName(request.getFullName());
-        employee.setFatherName(request.getFatherName());
-        employee.setDateOfBirth(request.getDateOfBirth());
-        employee.setGender(request.getGender());
-        employee.setMobileNumber(request.getMobileNumber());
-        employee.setEmail(request.getEmail());
-        employee.setCurrentAddress(request.getCurrentAddress());
-        employee.setPermanentAddress(request.getPermanentAddress());
-        employee.setDesignation(request.getDesignation());
-        employee.setDepartment(request.getDepartment());
-        employee.setSkillSet(request.getSkillSet());
-        employee.setDateOfJoining(request.getDateOfJoining());
-        employee.setEmploymentStatus(request.getEmploymentStatus());
-        employee.setReportingManager(request.getReportingManager());
-        employee.setWorkLocation(request.getWorkLocation());
-        employee.setSalary(request.getSalary());
-        employee.setSalaryType(request.getSalaryType());
+        validateAttendance(request);
 
-        return mapToResponse(employeeRepository.save(employee));
+        Attendance attendance = new Attendance();
+        attendance.setEmployee(employee);
+        attendance.setAttendanceDate(request.getAttendanceDate());
+        attendance.setCheckIn(request.getCheckIn());
+        attendance.setCheckOut(request.getCheckOut());
+        attendance.setStatus(request.getStatus().toUpperCase());
+
+        return mapToResponse(attendanceRepository.save(attendance));
     }
 
-    public void deactivateEmployee(Long id) {
+    @Transactional
+    public AttendanceResponse updateAttendance(
+            Long attendanceId,
+            AttendanceRequest request
+    ) {
+        Attendance attendance = attendanceRepository.findById(attendanceId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Attendance record not found: " + attendanceId
+                        )
+                );
 
-        Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+        if (!attendance.getEmployee().getId().equals(request.getEmployeeId())) {
+            throw new IllegalArgumentException(
+                    "Changing the employee on an existing attendance record is not allowed"
+            );
+        }
 
-        employee.setEmploymentStatus("INACTIVE");
+        if (!attendance.getAttendanceDate().equals(request.getAttendanceDate())) {
+            throw new IllegalArgumentException(
+                    "Changing the date of an existing attendance record is not allowed"
+            );
+        }
 
-        employeeRepository.save(employee);
+        validateAttendance(request);
+
+        attendance.setCheckIn(request.getCheckIn());
+        attendance.setCheckOut(request.getCheckOut());
+        attendance.setStatus(request.getStatus().toUpperCase());
+
+        return mapToResponse(attendanceRepository.save(attendance));
     }
 
-    private Employee mapToEntity(EmployeeRequest request) {
+    private void validateAttendance(AttendanceRequest request) {
+        String status = request.getStatus();
 
-        Employee employee = new Employee();
+        if (status == null ||
+                !List.of("PRESENT", "ABSENT", "HALF_DAY", "LEAVE", "HOLIDAY")
+                        .contains(status.toUpperCase())) {
+            throw new IllegalArgumentException("Invalid attendance status");
+        }
 
-        employee.setEmployeeCode(request.getEmployeeCode());
-        employee.setFullName(request.getFullName());
-        employee.setFatherName(request.getFatherName());
-        employee.setDateOfBirth(request.getDateOfBirth());
-        employee.setGender(request.getGender());
-        employee.setMobileNumber(request.getMobileNumber());
-        employee.setEmail(request.getEmail());
-        employee.setCurrentAddress(request.getCurrentAddress());
-        employee.setPermanentAddress(request.getPermanentAddress());
-        employee.setDesignation(request.getDesignation());
-        employee.setDepartment(request.getDepartment());
-        employee.setSkillSet(request.getSkillSet());
-        employee.setDateOfJoining(request.getDateOfJoining());
-        employee.setEmploymentStatus(request.getEmploymentStatus());
-        employee.setReportingManager(request.getReportingManager());
-        employee.setWorkLocation(request.getWorkLocation());
-        employee.setSalary(request.getSalary());
-        employee.setSalaryType(request.getSalaryType());
+        if ("ABSENT".equalsIgnoreCase(status)
+                || "LEAVE".equalsIgnoreCase(status)
+                || "HOLIDAY".equalsIgnoreCase(status)) {
 
-        return employee;
+            if (request.getCheckIn() != null || request.getCheckOut() != null) {
+                throw new IllegalArgumentException(
+                        "Check-in and check-out must be empty for " + status
+                );
+            }
+        }
+
+        if (request.getCheckIn() != null
+                && request.getCheckOut() != null
+                && request.getCheckOut().isBefore(request.getCheckIn())) {
+            throw new IllegalArgumentException(
+                    "Check-out cannot be earlier than check-in"
+            );
+        }
     }
 
-    private EmployeeResponse mapToResponse(Employee employee) {
+    private AttendanceResponse mapToResponse(Attendance attendance) {
+        AttendanceResponse response = new AttendanceResponse();
 
-        EmployeeResponse response = new EmployeeResponse();
-
-        response.setId(employee.getId());
-        response.setEmployeeCode(employee.getEmployeeCode());
-        response.setFullName(employee.getFullName());
-        response.setFatherName(employee.getFatherName());
-        response.setDateOfBirth(employee.getDateOfBirth());
-        response.setGender(employee.getGender());
-        response.setMobileNumber(employee.getMobileNumber());
-        response.setEmail(employee.getEmail());
-        response.setCurrentAddress(employee.getCurrentAddress());
-        response.setPermanentAddress(employee.getPermanentAddress());
-        response.setDesignation(employee.getDesignation());
-        response.setDepartment(employee.getDepartment());
-        response.setSkillSet(employee.getSkillSet());
-        response.setDateOfJoining(employee.getDateOfJoining());
-        response.setEmploymentStatus(employee.getEmploymentStatus());
-        response.setReportingManager(employee.getReportingManager());
-        response.setWorkLocation(employee.getWorkLocation());
-        response.setSalary(employee.getSalary());
-        response.setSalaryType(employee.getSalaryType());
-        response.setCreatedAt(employee.getCreatedAt());
-        response.setUpdatedAt(employee.getUpdatedAt());
+        response.setId(attendance.getId());
+        response.setEmployeeId(attendance.getEmployee().getId());
+        response.setEmployeeCode(attendance.getEmployee().getEmployeeCode());
+        response.setEmployeeName(attendance.getEmployee().getFullName());
+        response.setDesignation(attendance.getEmployee().getDesignation());
+        response.setDepartment(attendance.getEmployee().getDepartment());
+        response.setAttendanceDate(attendance.getAttendanceDate());
+        response.setCheckIn(attendance.getCheckIn());
+        response.setCheckOut(attendance.getCheckOut());
+        response.setStatus(attendance.getStatus());
+        response.setCreatedAt(attendance.getCreatedAt());
+        response.setUpdatedAt(attendance.getUpdatedAt());
 
         return response;
     }
