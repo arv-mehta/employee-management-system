@@ -12,6 +12,10 @@ import EditEmployee from "./pages/EditEmployee";
 
 import Attendance from "./pages/Attendance";
 
+import Leave from "./pages/Leave";
+import Documents from "./pages/Documents";
+import Reports from "./pages/Reports";
+
 function App() {
   return (
     <BrowserRouter>
@@ -33,6 +37,9 @@ function App() {
             <Route path="/employees/:id/edit" element={<EditEmployee />}/>
 
             <Route path="/attendance" element={<Attendance />} />
+            <Route path="/leave" element={<Leave />} />
+            <Route path="/documents" element={<Documents />} />
+            <Route path="/reports" element={<Reports />} />
           </Routes>
 
         </div>
