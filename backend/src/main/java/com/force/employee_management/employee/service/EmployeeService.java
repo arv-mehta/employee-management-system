@@ -1,5 +1,7 @@
 package com.force.employee_management.employee.service;
 
+import com.force.employee_management.common.exception.BusinessException;
+import com.force.employee_management.common.exception.ResourceNotFoundException;
 import com.force.employee_management.employee.dto.EmployeeRequest;
 import com.force.employee_management.employee.dto.EmployeeResponse;
 import com.force.employee_management.employee.entity.Employee;
@@ -20,11 +22,11 @@ public class EmployeeService {
     public EmployeeResponse createEmployee(EmployeeRequest request) {
 
         if (employeeRepository.existsByEmployeeCode(request.getEmployeeCode())) {
-            throw new RuntimeException("Employee code already exists");
+            throw new BusinessException("Employee code already exists");
         }
 
         if (employeeRepository.existsByMobileNumber(request.getMobileNumber())) {
-            throw new RuntimeException("Mobile number already exists");
+            throw new BusinessException("Mobile number already exists");
         }
 
         Employee employee = mapToEntity(request);
@@ -44,7 +46,7 @@ public class EmployeeService {
     public EmployeeResponse getEmployeeById(Long id) {
 
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
         return mapToResponse(employee);
     }
@@ -52,7 +54,7 @@ public class EmployeeService {
     public EmployeeResponse updateEmployee(Long id, EmployeeRequest request) {
 
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
         employee.setEmployeeCode(request.getEmployeeCode());
         employee.setFullName(request.getFullName());
@@ -79,7 +81,7 @@ public class EmployeeService {
     public void deactivateEmployee(Long id) {
 
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
         employee.setEmploymentStatus("INACTIVE");
 
