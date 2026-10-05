@@ -1,5 +1,7 @@
 package com.force.employee_management.report.dto;
 
+import com.force.employee_management.common.entity.EmployeeStatus;
+
 import java.time.LocalDate;
 
 public class EmployeeReportResponse {
@@ -13,7 +15,7 @@ public class EmployeeReportResponse {
     private String department;
     private String skillSet;
     private LocalDate dateOfJoining;
-    private String employmentStatus;
+    private EmployeeStatus employmentStatus;
     private String reportingManager;
     private String workLocation;
 
@@ -91,11 +93,11 @@ public class EmployeeReportResponse {
         this.dateOfJoining = dateOfJoining;
     }
 
-    public String getEmploymentStatus() {
+    public EmployeeStatus getEmploymentStatus() {
         return employmentStatus;
     }
 
-    public void setEmploymentStatus(String employmentStatus) {
+    public void setEmploymentStatus(EmployeeStatus employmentStatus) {
         this.employmentStatus = employmentStatus;
     }
 

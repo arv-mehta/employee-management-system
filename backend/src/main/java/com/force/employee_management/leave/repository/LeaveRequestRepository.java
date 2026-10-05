@@ -1,9 +1,13 @@
 package com.force.employee_management.leave.repository;
 
+import com.force.employee_management.common.entity.LeaveStatus;
 import com.force.employee_management.leave.entity.LeaveRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long> {
@@ -23,5 +27,30 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
     findByStartDateLessThanEqualAndEndDateGreaterThanEqualOrderByStartDateDesc(
             LocalDate endDate,
             LocalDate startDate
+    );
+
+    long countByStatus(LeaveStatus status);
+
+    long countByStatusAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+            LeaveStatus status,
+            LocalDate date1,
+            LocalDate date2
+    );
+
+    long countByStatusAndCreatedAtGreaterThanEqual(
+            LeaveStatus status,
+            LocalDateTime start
+    );
+
+    @Query("""
+    SELECT COUNT(l)
+    FROM LeaveRequest l
+    WHERE l.status = :status
+      AND l.startDate <= :date
+      AND l.endDate >= :date
+""")
+    long countLeavesOverlappingDate(
+            @Param("status") LeaveStatus status,
+            @Param("date") LocalDate date
     );
 }

@@ -1,5 +1,6 @@
 package com.force.employee_management.leave.service;
 
+import com.force.employee_management.common.entity.LeaveStatus;
 import com.force.employee_management.common.exception.BusinessException;
 import com.force.employee_management.employee.entity.Employee;
 import com.force.employee_management.employee.repository.EmployeeRepository;
@@ -90,7 +91,7 @@ public class LeaveService {
         leave.setStartDate(request.getStartDate());
         leave.setEndDate(request.getEndDate());
         leave.setReason(request.getReason());
-        leave.setStatus(PENDING);
+        leave.setStatus(LeaveStatus.PENDING);
 
         LeaveRequest saved = leaveRequestRepository.save(leave);
 
@@ -113,7 +114,7 @@ public class LeaveService {
                         new IllegalArgumentException("Approving employee not found")
                 );
 
-        leave.setStatus(APPROVED);
+        leave.setStatus(LeaveStatus.APPROVED);
         leave.setApprovedBy(approver);
 
         return mapToResponse(leaveRequestRepository.save(leave));
@@ -135,7 +136,7 @@ public class LeaveService {
                         new IllegalArgumentException("Rejecting employee not found")
                 );
 
-        leave.setStatus(REJECTED);
+        leave.setStatus(LeaveStatus.REJECTED);
         leave.setApprovedBy(approver);
 
         return mapToResponse(leaveRequestRepository.save(leave));

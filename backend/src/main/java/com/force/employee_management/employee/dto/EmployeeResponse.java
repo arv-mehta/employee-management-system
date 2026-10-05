@@ -1,5 +1,7 @@
 package com.force.employee_management.employee.dto;
 
+import com.force.employee_management.common.entity.EmployeeStatus;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -20,7 +22,7 @@ public class EmployeeResponse {
     private String department;
     private String skillSet;
     private LocalDate dateOfJoining;
-    private String employmentStatus;
+    private EmployeeStatus employmentStatus;
     private String reportingManager;
     private String workLocation;
     private BigDecimal salary;
@@ -142,11 +144,11 @@ public class EmployeeResponse {
         this.dateOfJoining = dateOfJoining;
     }
 
-    public String getEmploymentStatus() {
+    public EmployeeStatus getEmploymentStatus() {
         return employmentStatus;
     }
 
-    public void setEmploymentStatus(String employmentStatus) {
+    public void setEmploymentStatus(EmployeeStatus employmentStatus) {
         this.employmentStatus = employmentStatus;
     }
 

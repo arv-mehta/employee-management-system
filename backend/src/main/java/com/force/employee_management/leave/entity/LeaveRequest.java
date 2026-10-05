@@ -1,5 +1,6 @@
 package com.force.employee_management.leave.entity;
 
+import com.force.employee_management.common.entity.LeaveStatus;
 import com.force.employee_management.employee.entity.Employee;
 import jakarta.persistence.*;
 
@@ -37,7 +38,8 @@ public class LeaveRequest {
     private String reason;
 
     @Column(nullable = false)
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private LeaveStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "approved_by")
@@ -111,11 +113,11 @@ public class LeaveRequest {
         this.reason = reason;
     }
 
-    public String getStatus() {
+    public LeaveStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(LeaveStatus status) {
         this.status = status;
     }
 

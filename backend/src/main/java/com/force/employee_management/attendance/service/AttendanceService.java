@@ -4,6 +4,7 @@ import com.force.employee_management.attendance.dto.AttendanceRequest;
 import com.force.employee_management.attendance.dto.AttendanceResponse;
 import com.force.employee_management.attendance.entity.Attendance;
 import com.force.employee_management.attendance.repository.AttendanceRepository;
+import com.force.employee_management.common.entity.AttendanceStatus;
 import com.force.employee_management.employee.entity.Employee;
 import com.force.employee_management.employee.repository.EmployeeRepository;
 
@@ -73,7 +74,7 @@ public class AttendanceService {
         attendance.setAttendanceDate(request.getAttendanceDate());
         attendance.setCheckIn(request.getCheckIn());
         attendance.setCheckOut(request.getCheckOut());
-        attendance.setStatus(request.getStatus().toUpperCase());
+        attendance.setStatus(AttendanceStatus.valueOf(request.getStatus().toUpperCase()));
 
         return mapToResponse(attendanceRepository.save(attendance));
     }
@@ -106,7 +107,7 @@ public class AttendanceService {
 
         attendance.setCheckIn(request.getCheckIn());
         attendance.setCheckOut(request.getCheckOut());
-        attendance.setStatus(request.getStatus().toUpperCase());
+        attendance.setStatus(AttendanceStatus.valueOf(request.getStatus().toUpperCase()));
 
         return mapToResponse(attendanceRepository.save(attendance));
     }

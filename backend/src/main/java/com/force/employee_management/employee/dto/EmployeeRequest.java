@@ -1,5 +1,6 @@
 package com.force.employee_management.employee.dto;
 
+import com.force.employee_management.common.entity.EmployeeStatus;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -47,7 +48,7 @@ public class EmployeeRequest {
     private LocalDate dateOfJoining;
 
     @NotBlank
-    private String employmentStatus;
+    private EmployeeStatus employmentStatus;
 
     private String reportingManager;
 
@@ -163,11 +164,11 @@ public class EmployeeRequest {
         this.dateOfJoining = dateOfJoining;
     }
 
-    public String getEmploymentStatus() {
+    public EmployeeStatus getEmploymentStatus() {
         return employmentStatus;
     }
 
-    public void setEmploymentStatus(String employmentStatus) {
+    public void setEmploymentStatus(EmployeeStatus employmentStatus) {
         this.employmentStatus = employmentStatus;
     }
 

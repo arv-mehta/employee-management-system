@@ -1,8 +1,10 @@
 package com.force.employee_management.employee.repository;
 
+import com.force.employee_management.common.entity.EmployeeStatus;
 import com.force.employee_management.employee.entity.Employee;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
@@ -14,4 +16,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     boolean existsByEmployeeCode(String employeeCode);
 
     boolean existsByMobileNumber(String mobileNumber);
+
+    long countByEmploymentStatus(EmployeeStatus employmentStatus);
+
+    List<Employee> findAllByEmploymentStatus(EmployeeStatus employmentStatus);
 }

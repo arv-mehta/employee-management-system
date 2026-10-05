@@ -1,5 +1,6 @@
 package com.force.employee_management.employee.service;
 
+import com.force.employee_management.common.entity.EmployeeStatus;
 import com.force.employee_management.common.exception.BusinessException;
 import com.force.employee_management.common.exception.ResourceNotFoundException;
 import com.force.employee_management.employee.dto.EmployeeRequest;
@@ -83,7 +84,7 @@ public class EmployeeService {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
-        employee.setEmploymentStatus("INACTIVE");
+        employee.setEmploymentStatus(EmployeeStatus.INACTIVE);
 
         employeeRepository.save(employee);
     }

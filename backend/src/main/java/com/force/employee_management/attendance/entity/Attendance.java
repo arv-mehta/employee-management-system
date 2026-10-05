@@ -1,5 +1,6 @@
 package com.force.employee_management.attendance.entity;
 
+import com.force.employee_management.common.entity.AttendanceStatus;
 import com.force.employee_management.employee.entity.Employee;
 import jakarta.persistence.*;
 
@@ -43,7 +44,7 @@ public class Attendance {
     private LocalTime checkOut;
 
     @Column(nullable = false)
-    private String status;
+    private AttendanceStatus status;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -103,11 +104,11 @@ public class Attendance {
         this.checkOut = checkOut;
     }
 
-    public String getStatus() {
+    public AttendanceStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(AttendanceStatus status) {
         this.status = status;
     }
 

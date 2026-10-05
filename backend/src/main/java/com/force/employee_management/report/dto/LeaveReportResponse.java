@@ -1,5 +1,7 @@
 package com.force.employee_management.report.dto;
 
+import com.force.employee_management.common.entity.LeaveStatus;
+
 import java.time.LocalDate;
 
 public class LeaveReportResponse {
@@ -18,7 +20,7 @@ public class LeaveReportResponse {
     private LocalDate endDate;
 
     private String reason;
-    private String status;
+    private LeaveStatus status;
 
     private String approvedByName;
 
@@ -96,11 +98,11 @@ public class LeaveReportResponse {
         this.reason = reason;
     }
 
-    public String getStatus() {
+    public LeaveStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(LeaveStatus status) {
         this.status = status;
     }
 
