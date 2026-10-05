@@ -22,4 +22,9 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
             Long employeeId,
             LocalDate attendanceDate
     );
+
+    List<Attendance> findByAttendanceDateBetweenOrderByAttendanceDateDesc(
+            LocalDate startDate,
+            LocalDate endDate
+    );
 }

@@ -18,4 +18,10 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
             LocalDate endDate,
             LocalDate startDate
     );
+
+    List<LeaveRequest>
+    findByStartDateLessThanEqualAndEndDateGreaterThanEqualOrderByStartDateDesc(
+            LocalDate endDate,
+            LocalDate startDate
+    );
 }
