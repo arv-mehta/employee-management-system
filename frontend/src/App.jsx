@@ -1,5 +1,9 @@
-import "./App.css";
+// import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import "./styles/globals.css";
+import "./styles/components.css";
+import "./styles/pages.css";
 
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";

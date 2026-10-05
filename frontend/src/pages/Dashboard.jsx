@@ -1,64 +1,229 @@
 import { useEffect, useState } from "react";
-import { getEmployees } from "../services/employeeService";
+import axios from "axios";
 
 function Dashboard() {
+    const [dashboard, setDashboard] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-  const [employees, setEmployees] = useState([]);
+    useEffect(() => {
+        fetchDashboard();
+    }, []);
 
-  useEffect(() => {
-    loadEmployees();
-  }, []);
+    const fetchDashboard = async () => {
+        try {
+            const response = await axios.get("http://localhost:8080/api/dashboard");
+            setDashboard(response.data);
+        } catch (err) {
+            console.error("Failed to load dashboard:", err);
+            setError("Unable to load dashboard data.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  const loadEmployees = async () => {
-    try {
-      const data = await getEmployees();
-      setEmployees(data);
-    } catch (error) {
-      console.error("Failed to load employees", error);
+    if (loading) {
+        return (
+            <div className="dashboard-page">
+                <div className="dashboard-loading">
+                    Loading dashboard...
+                </div>
+            </div>
+        );
     }
-  };
 
-  const totalEmployees = employees.length;
+    if (error) {
+        return (
+            <div className="dashboard-page">
+                <div className="dashboard-error">
+                    {error}
+                </div>
+            </div>
+        );
+    }
 
-  const activeEmployees = employees.filter(
-    employee => employee.employmentStatus === "ACTIVE"
-  ).length;
+    const {
+        employeeStats,
+        attendanceStats,
+        leaveStats,
+        departmentBreakdown,
+        designationBreakdown
+    } = dashboard;
 
-  const inactiveEmployees = employees.filter(
-    employee => employee.employmentStatus === "INACTIVE"
-  ).length;
+    return (
+        <div className="dashboard-page">
 
-  return (
-    <main className="dashboard">
+            <div className="dashboard-header">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Overview of your workforce</p>
+                </div>
 
-      <h1>Welcome to BuildTrack</h1>
+                <button
+                    className="dashboard-refresh"
+                    onClick={fetchDashboard}
+                >
+                    Refresh
+                </button>
+            </div>
 
-      <div className="stats">
+            {/* Employee Statistics */}
 
-        <div className="card">
-          <h3>Total Employees</h3>
-          <p>{totalEmployees}</p>
+            <div className="dashboard-cards">
+
+                <div className="dashboard-card">
+                    <span className="card-label">Total Employees</span>
+                    <strong>{employeeStats.total}</strong>
+                </div>
+
+                <div className="dashboard-card">
+                    <span className="card-label">Active Employees</span>
+                    <strong>{employeeStats.active}</strong>
+                </div>
+
+                <div className="dashboard-card">
+                    <span className="card-label">Inactive Employees</span>
+                    <strong>{employeeStats.inactive}</strong>
+                </div>
+
+                <div className="dashboard-card">
+                    <span className="card-label">On Leave Today</span>
+                    <strong>{employeeStats.onLeaveToday}</strong>
+                </div>
+
+            </div>
+
+            {/* Main Dashboard Grid */}
+
+            <div className="dashboard-grid">
+
+                {/* Attendance */}
+
+                <section className="dashboard-panel">
+                    <div className="panel-header">
+                        <h2>Today's Attendance</h2>
+                        <span>{new Date().toLocaleDateString()}</span>
+                    </div>
+
+                    <div className="stats-list">
+
+                        <div className="stats-row">
+                            <span>Present</span>
+                            <strong>{attendanceStats.present}</strong>
+                        </div>
+
+                        <div className="stats-row">
+                            <span>Absent</span>
+                            <strong>{attendanceStats.absent}</strong>
+                        </div>
+
+                        <div className="stats-row">
+                            <span>Half Day</span>
+                            <strong>{attendanceStats.halfDay}</strong>
+                        </div>
+
+                        <div className="stats-row">
+                            <span>Leave</span>
+                            <strong>{attendanceStats.leave}</strong>
+                        </div>
+
+                        <div className="stats-row">
+                            <span>Not Marked</span>
+                            <strong>{attendanceStats.notMarked}</strong>
+                        </div>
+
+                    </div>
+                </section>
+
+                {/* Leave */}
+
+                <section className="dashboard-panel">
+                    <div className="panel-header">
+                        <h2>Leave Overview</h2>
+                        <span>This Month</span>
+                    </div>
+
+                    <div className="stats-list">
+
+                        <div className="stats-row">
+                            <span>Pending Requests</span>
+                            <strong>{leaveStats.pending}</strong>
+                        </div>
+
+                        <div className="stats-row">
+                            <span>Approved</span>
+                            <strong>{leaveStats.approvedThisMonth}</strong>
+                        </div>
+
+                        <div className="stats-row">
+                            <span>Rejected</span>
+                            <strong>{leaveStats.rejectedThisMonth}</strong>
+                        </div>
+
+                    </div>
+                </section>
+
+                {/* Department */}
+
+                <section className="dashboard-panel">
+                    <div className="panel-header">
+                        <h2>Employees by Department</h2>
+                    </div>
+
+                    <BreakdownList data={departmentBreakdown} />
+                </section>
+
+                {/* Designation */}
+
+                <section className="dashboard-panel">
+                    <div className="panel-header">
+                        <h2>Employees by Designation</h2>
+                    </div>
+
+                    <BreakdownList data={designationBreakdown} />
+                </section>
+
+            </div>
         </div>
+    );
+}
 
-        <div className="card">
-          <h3>Active Employees</h3>
-          <p>{activeEmployees}</p>
+function BreakdownList({ data }) {
+    const entries = Object.entries(data);
+
+    if (entries.length === 0) {
+        return (
+            <div className="empty-breakdown">
+                No data available
+            </div>
+        );
+    }
+
+    const maxValue = Math.max(...entries.map(([, value]) => value));
+
+    return (
+        <div className="breakdown-list">
+            {entries.map(([name, value]) => (
+                <div className="breakdown-item" key={name}>
+
+                    <div className="breakdown-label">
+                        <span>{name}</span>
+                        <strong>{value}</strong>
+                    </div>
+
+                    <div className="breakdown-bar">
+                        <div
+                            className="breakdown-bar-fill"
+                            style={{
+                                width: `${(value / maxValue) * 100}%`
+                            }}
+                        />
+                    </div>
+
+                </div>
+            ))}
         </div>
-
-        <div className="card">
-          <h3>On Leave</h3>
-          <p>0</p>
-        </div>
-
-        <div className="card">
-          <h3>Inactive</h3>
-          <p>{inactiveEmployees}</p>
-        </div>
-
-      </div>
-
-    </main>
-  );
+    );
 }
 
 export default Dashboard;

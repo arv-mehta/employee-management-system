@@ -1,0 +1,508 @@
+/* ==========================================
+   Shared Cards
+   ========================================== */
+
+.card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+}
+
+
+/* ==========================================
+   Shared Buttons
+   ========================================== */
+
+.primary-button {
+    padding: 11px 18px;
+    border: none;
+    background: var(--color-success);
+    color: white;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.primary-button:hover {
+    background: var(--color-success-hover);
+}
+
+
+.secondary-button {
+    padding: 11px 18px;
+    border: 2px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.secondary-button:hover {
+    background: var(--color-surface-hover);
+}
+
+
+.danger-button {
+    color: var(--color-danger);
+    border-color: var(--color-danger-bg);
+    background: var(--color-surface);
+}
+
+.danger-button:hover {
+    background: var(--color-danger-bg);
+}
+
+
+/* ==========================================
+   Form Controls
+   ========================================== */
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--color-input-bg);
+    color: var(--color-text);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+
+/* ==========================================
+   Error Message
+   ========================================== */
+
+.error-message {
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+    padding: 12px 15px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+    border: 1px solid var(--color-danger);
+}
+
+
+/* ==========================================
+   Status Badges
+   ========================================== */
+
+.leave-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.leave-status.pending {
+    background: var(--color-warning-bg);
+    color: var(--color-warning-text);
+}
+
+.leave-status.approved {
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+}
+
+.leave-status.rejected {
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+}
+
+/* ==========================================
+   Sidebar
+   ========================================== */
+
+.sidebar {
+    width: 240px;
+    min-height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: var(--color-sidebar);
+    color: var(--color-sidebar-text);
+    padding: 24px 16px;
+    z-index: 100;
+}
+
+.sidebar h2 {
+    margin: 0 0 30px;
+    color: #ffffff;
+    font-size: 20px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sidebar nav a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--color-sidebar-text);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.sidebar nav a:hover {
+    background: var(--color-sidebar-hover);
+    color: #ffffff;
+}
+
+.sidebar nav a.active {
+    background: var(--color-sidebar-active);
+    color: #ffffff;
+}
+
+
+/* ==========================================
+   Header
+   ========================================== */
+
+.header {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.header p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   Main Layout
+   ========================================== */
+
+.main {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+    min-height: 100vh;
+    background: var(--color-bg);
+}
+
+
+/* ==========================================
+   Forms
+   ========================================== */
+
+.form-section {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.form-section h2 {
+    margin: 0 0 20px;
+    font-size: 18px;
+    color: var(--color-text);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+
+/* ==========================================
+   Details
+   ========================================== */
+
+.details-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 24px;
+}
+
+.details-card h2 {
+    margin: 0 0 20px;
+    font-size: 18px;
+    color: var(--color-text);
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row span {
+    color: var(--color-text-muted);
+}
+
+.detail-row strong {
+    color: var(--color-text);
+    text-align: right;
+}
+
+
+/* ==========================================
+   Tables
+   ========================================== */
+
+.employee-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.employee-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--color-surface);
+}
+
+.employee-table th,
+.employee-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    font-size: 14px;
+}
+
+.employee-table th {
+    color: var(--color-text-secondary);
+    font-weight: 600;
+    background: var(--color-surface-hover);
+}
+
+.employee-table td {
+    color: var(--color-text);
+}
+
+.employee-table tbody tr:hover {
+    background: var(--color-surface-hover);
+}
+
+
+/* ==========================================
+   Table Buttons
+   ========================================== */
+
+.table-button {
+    padding: 7px 11px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.table-button:hover {
+    background: var(--color-surface-hover);
+}
+
+.deactivate-button {
+    color: var(--color-danger);
+    border-color: var(--color-danger-bg);
+}
+
+.deactivate-button:hover {
+    background: var(--color-danger-bg);
+}
+
+
+/* ==========================================
+   Employee Filters
+   ========================================== */
+
+.employee-filters {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.employee-filters input,
+.employee-filters select {
+    padding: 9px 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-input-bg);
+    color: var(--color-text);
+}
+
+.employee-filters input {
+    min-width: 240px;
+}
+
+
+/* ==========================================
+   Employee Count
+   ========================================== */
+
+.employee-count {
+    margin-bottom: 14px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   Attendance
+   ========================================== */
+
+.attendance-date {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.attendance-date label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.attendance-date input {
+    padding: 9px 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-input-bg);
+    color: var(--color-text);
+}
+
+.attendance-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.attendance-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.attendance-loading {
+    padding: 40px;
+    text-align: center;
+    color: var(--color-text-muted);
+}
+
+.employee-table select,
+.employee-table input[type="time"] {
+    padding: 7px 9px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-input-bg);
+    color: var(--color-text);
+}
+
+.employee-table input[type="time"]:disabled,
+.employee-table select:disabled {
+    background: var(--color-input-disabled);
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   Responsive Forms / Attendance
+   ========================================== */
+
+@media (max-width: 800px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full-width {
+        grid-column: auto;
+    }
+
+    .attendance-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .attendance-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-row {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .detail-row strong {
+        text-align: left;
+    }
+
+    .employee-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .employee-filters input {
+        min-width: 0;
+        width: 100%;
+    }
+}
