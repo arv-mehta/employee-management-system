@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 function EmployeeDetails() {
 
@@ -15,8 +15,8 @@ function EmployeeDetails() {
 
   const loadEmployee = async () => {
     try {
-      const response = await axios.get(
-        `http://localhost:8080/api/employees/${id}`
+      const response = await api.get(
+        `/employees/${id}`
       );
 
       setEmployee(response.data);

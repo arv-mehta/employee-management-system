@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
-const API_URL = "http://localhost:8080/api/employees";
+const API_URL = "/employees";
 
 const emptyForm = {
   employeeCode: "",
@@ -44,7 +44,7 @@ function EmployeeForm({ employeeId }) {
 
       try {
 
-        const response = await axios.get(
+        const response = await api.get(
           `${API_URL}/${employeeId}`
         );
 
@@ -89,14 +89,14 @@ function EmployeeForm({ employeeId }) {
 
       if (isEditMode) {
 
-        await axios.put(
+        await api.put(
           `${API_URL}/${employeeId}`,
           payload
         );
 
       } else {
 
-        await axios.post(
+        await api.post(
           API_URL,
           payload
         );

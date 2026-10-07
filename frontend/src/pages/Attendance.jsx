@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
-
-const API_URL = "http://localhost:8080";
+import api from "../services/api";
 
 function Attendance() {
   const [employees, setEmployees] = useState([]);
@@ -21,8 +19,8 @@ function Attendance() {
 
     try {
       const [employeeResponse, attendanceResponse] = await Promise.all([
-        axios.get(`${API_URL}/api/employees`),
-        axios.get(`${API_URL}/api/attendance`, {
+        api.get(`/employees`),
+        api.get(`/attendance`, {
           params: { date: selectedDate }
         })
       ]);
@@ -98,13 +96,13 @@ function Attendance() {
         let response;
 
         if (record.id) {
-        response = await axios.put(
-            `${API_URL}/api/attendance/${record.id}`,
+        response = await api.put(
+            `/attendance/${record.id}`,
             payload
         );
         } else {
-        response = await axios.post(
-            `${API_URL}/api/attendance`,
+        response = await api.post(
+            `/attendance`,
             payload
         );
         }

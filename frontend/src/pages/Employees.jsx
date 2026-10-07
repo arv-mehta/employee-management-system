@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 import { useNavigate } from "react-router-dom";
 import { getEmployees } from "../services/employeeService";
 
@@ -64,8 +64,8 @@ function Employees() {
     if (!confirmed) return;
 
     try {
-    await axios.patch(
-        `http://localhost:8080/api/employees/${employee.id}/deactivate`
+    await api.patch(
+        `/employees/${employee.id}/deactivate`
     );
 
     await loadEmployees();

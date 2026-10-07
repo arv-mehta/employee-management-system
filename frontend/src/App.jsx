@@ -1,4 +1,3 @@
-// import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import "./styles/globals.css";
@@ -15,43 +14,99 @@ import EmployeeDetails from "./pages/EmployeeDetails";
 import EditEmployee from "./pages/EditEmployee";
 
 import Attendance from "./pages/Attendance";
-
 import Leave from "./pages/Leave";
 import Documents from "./pages/Documents";
 import Reports from "./pages/Reports";
 
-function App() {
-  return (
-    <BrowserRouter>
+import Login from "./pages/Login";
+import ProtectedRoute from "./components/ProtectedRoute";
 
-      <div className="app">
+function AppLayout() {
+    return (
+        <div className="app">
 
-        <Sidebar />
+            <Sidebar />
 
-        <div className="main">
+            <div className="main">
 
-          <Header />
+                <Header />
 
-          <Routes>
+                <Routes>
 
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/employees" element={<Employees />} />
-            <Route path="/employees/add" element={<AddEmployee />} />
-            <Route path="/employees/:id" element={<EmployeeDetails />}/>
-            <Route path="/employees/:id/edit" element={<EditEmployee />}/>
+                    <Route path="/" element={<Dashboard />} />
 
-            <Route path="/attendance" element={<Attendance />} />
-            <Route path="/leave" element={<Leave />} />
-            <Route path="/documents" element={<Documents />} />
-            <Route path="/reports" element={<Reports />} />
-          </Routes>
+                    <Route
+                        path="/employees"
+                        element={<Employees />}
+                    />
+
+                    <Route
+                        path="/employees/add"
+                        element={<AddEmployee />}
+                    />
+
+                    <Route
+                        path="/employees/:id"
+                        element={<EmployeeDetails />}
+                    />
+
+                    <Route
+                        path="/employees/:id/edit"
+                        element={<EditEmployee />}
+                    />
+
+                    <Route
+                        path="/attendance"
+                        element={<Attendance />}
+                    />
+
+                    <Route
+                        path="/leave"
+                        element={<Leave />}
+                    />
+
+                    <Route
+                        path="/documents"
+                        element={<Documents />}
+                    />
+
+                    <Route
+                        path="/reports"
+                        element={<Reports />}
+                    />
+
+                </Routes>
+
+            </div>
 
         </div>
+    );
+}
 
-      </div>
+function App() {
+    return (
+        <BrowserRouter>
 
-    </BrowserRouter>
-  );
+            <Routes>
+
+                <Route
+                    path="/login"
+                    element={<Login />}
+                />
+
+                <Route element={<ProtectedRoute />}>
+
+                    <Route
+                        path="/*"
+                        element={<AppLayout />}
+                    />
+
+                </Route>
+
+            </Routes>
+
+        </BrowserRouter>
+    );
 }
 
 export default App;
