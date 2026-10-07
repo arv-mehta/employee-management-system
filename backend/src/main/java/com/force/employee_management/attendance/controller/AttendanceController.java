@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -24,6 +25,7 @@ public class AttendanceController {
         this.attendanceService = attendanceService;
     }
 
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
     @GetMapping
     public ResponseEntity<List<AttendanceResponse>> getAttendanceByDate(
             @RequestParam
@@ -35,6 +37,7 @@ public class AttendanceController {
         );
     }
 
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE')")
     @GetMapping("/employee/{employeeId}")
     public ResponseEntity<List<AttendanceResponse>> getEmployeeAttendance(
             @PathVariable Long employeeId
@@ -44,6 +47,7 @@ public class AttendanceController {
         );
     }
 
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE')")
     @PostMapping
     public ResponseEntity<AttendanceResponse> createAttendance(
             @Valid @RequestBody AttendanceRequest request
@@ -54,6 +58,7 @@ public class AttendanceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'EMPLOYEE')")
     @PutMapping("/{id}")
     public ResponseEntity<AttendanceResponse> updateAttendance(
             @PathVariable Long id,

@@ -10,6 +10,7 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -36,6 +37,7 @@ public class ReportController {
         this.excelExportService = excelExportService;
     }
 
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
     @GetMapping("/employees")
     public ResponseEntity<List<EmployeeReportResponse>>
     getEmployeeReport() {
@@ -45,6 +47,7 @@ public class ReportController {
         );
     }
 
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
     @GetMapping("/attendance")
     public ResponseEntity<List<AttendanceReportResponse>>
     getAttendanceReport(
@@ -65,6 +68,7 @@ public class ReportController {
         );
     }
 
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
     @GetMapping("/leaves")
     public ResponseEntity<List<LeaveReportResponse>>
     getLeaveReport(
@@ -85,6 +89,7 @@ public class ReportController {
         );
     }
 
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
     @GetMapping("/employees/export")
     public ResponseEntity<byte[]> exportEmployees() throws IOException {
 
@@ -99,6 +104,7 @@ public class ReportController {
         );
     }
 
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
     @GetMapping("/attendance/export")
     public ResponseEntity<byte[]> exportAttendance(
             @RequestParam
@@ -124,6 +130,7 @@ public class ReportController {
         );
     }
 
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
     @GetMapping("/leaves/export")
     public ResponseEntity<byte[]> exportLeaves(
             @RequestParam

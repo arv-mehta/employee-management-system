@@ -14,4 +14,6 @@ public interface EmployeeDocumentRepository
             Long employeeId,
             String documentType
     );
+
+    long countByEmployeeId(Long employeeId);
 }

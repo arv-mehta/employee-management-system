@@ -8,6 +8,12 @@ import com.force.employee_management.employee.dto.EmployeeResponse;
 import com.force.employee_management.employee.entity.Employee;
 import com.force.employee_management.employee.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
+import com.force.employee_management.auth.entity.Role;
+import com.force.employee_management.auth.entity.User;
+import com.force.employee_management.auth.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.time.LocalDateTime;
 
 import java.util.List;
 
@@ -15,9 +21,17 @@ import java.util.List;
 public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public EmployeeService(EmployeeRepository employeeRepository) {
+    public EmployeeService(
+            EmployeeRepository employeeRepository,
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
+
         this.employeeRepository = employeeRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public EmployeeResponse createEmployee(EmployeeRequest request) {
@@ -30,9 +44,15 @@ public class EmployeeService {
             throw new BusinessException("Mobile number already exists");
         }
 
+        if (userRepository.findByUsername(request.getEmployeeCode()).isPresent()) {
+            throw new BusinessException("User account already exists");
+        }
+
         Employee employee = mapToEntity(request);
 
         Employee savedEmployee = employeeRepository.save(employee);
+
+        createEmployeeUser(savedEmployee);
 
         return mapToResponse(savedEmployee);
     }
@@ -142,5 +162,50 @@ public class EmployeeService {
         response.setUpdatedAt(employee.getUpdatedAt());
 
         return response;
+    }
+
+    private void createEmployeeUser(Employee employee) {
+
+        LocalDateTime now = LocalDateTime.now();
+
+        User user = User.builder()
+                .username(employee.getEmployeeCode())
+                .password(passwordEncoder.encode(
+                        employee.getEmployeeCode() + "@123"
+                ))
+                .role(Role.EMPLOYEE)
+                .employee(employee)
+                .enabled(true)
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
+
+        userRepository.save(user);
+    }
+
+    public EmployeeResponse getEmployeeForUser(
+            Long employeeId,
+            String username) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        if (user.getRole() == Role.EMPLOYEE) {
+
+            if (user.getEmployee() == null ||
+                    !user.getEmployee().getId().equals(employeeId)) {
+
+                throw new BusinessException(
+                        "You are not authorized to access this employee"
+                );
+            }
+        }
+
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Employee not found"));
+
+        return mapToResponse(employee);
     }
 }

@@ -5,19 +5,20 @@ import com.force.employee_management.attendance.repository.AttendanceRepository;
 import com.force.employee_management.common.entity.AttendanceStatus;
 import com.force.employee_management.common.entity.EmployeeStatus;
 import com.force.employee_management.common.entity.LeaveStatus;
-import com.force.employee_management.dashboard.dto.AttendanceStats;
-import com.force.employee_management.dashboard.dto.DashboardResponse;
-import com.force.employee_management.dashboard.dto.EmployeeStats;
-import com.force.employee_management.dashboard.dto.LeaveStats;
+import com.force.employee_management.dashboard.dto.*;
 import com.force.employee_management.employee.entity.Employee;
 import com.force.employee_management.employee.repository.EmployeeRepository;
 import com.force.employee_management.leave.repository.LeaveRequestRepository;
 import org.springframework.stereotype.Service;
+import com.force.employee_management.auth.entity.User;
+import com.force.employee_management.auth.repository.UserRepository;
+import com.force.employee_management.common.exception.ResourceNotFoundException;
+import com.force.employee_management.document.repository.EmployeeDocumentRepository;
+import com.force.employee_management.dashboard.dto.EmployeeDashboardResponse;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,15 +29,19 @@ public class DashboardService {
     private final EmployeeRepository employeeRepository;
     private final AttendanceRepository attendanceRepository;
     private final LeaveRequestRepository leaveRepository;
+    private final UserRepository userRepository;
+    private final EmployeeDocumentRepository documentRepository;
 
     public DashboardService(
             EmployeeRepository employeeRepository,
             AttendanceRepository attendanceRepository,
-            LeaveRequestRepository leaveRepository
+            LeaveRequestRepository leaveRepository, UserRepository userRepository, EmployeeDocumentRepository documentRepository
     ) {
         this.employeeRepository = employeeRepository;
         this.attendanceRepository = attendanceRepository;
         this.leaveRepository = leaveRepository;
+        this.userRepository = userRepository;
+        this.documentRepository = documentRepository;
     }
 
     public DashboardResponse getDashboard() {
@@ -183,5 +188,112 @@ public class DashboardService {
                 departmentBreakdown,
                 designationBreakdown
         );
+    }
+
+    public EmployeeDashboardResponse getEmployeeDashboard(
+            String username
+    ) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        Employee employee = user.getEmployee();
+
+        if (employee == null) {
+            throw new ResourceNotFoundException(
+                    "Employee profile not linked to user"
+            );
+        }
+
+        LocalDate today = LocalDate.now();
+
+        /*
+         * ---------------------------------------------------------
+         * Today's attendance
+         * ---------------------------------------------------------
+         */
+
+        String todayAttendance =
+                attendanceRepository
+                        .findByEmployeeIdAndAttendanceDate(
+                                employee.getId(),
+                                today
+                        )
+                        .map(attendance ->
+                                attendance.getStatus().name())
+                        .orElse("NOT_MARKED");
+
+
+        /*
+         * ---------------------------------------------------------
+         * Monthly attendance
+         * ---------------------------------------------------------
+         */
+
+        YearMonth currentMonth = YearMonth.now();
+
+        LocalDate monthStart = currentMonth.atDay(1);
+        LocalDate monthEnd = currentMonth.atEndOfMonth();
+
+        long attendanceDaysThisMonth =
+                attendanceRepository
+                        .countByEmployeeIdAndAttendanceDateBetween(
+                                employee.getId(),
+                                monthStart,
+                                monthEnd
+                        );
+
+
+        /*
+         * ---------------------------------------------------------
+         * Leave statistics
+         * ---------------------------------------------------------
+         */
+
+        long pendingLeaves =
+                leaveRepository.countByEmployeeIdAndStatus(
+                        employee.getId(),
+                        LeaveStatus.PENDING
+                );
+
+        long approvedLeavesThisMonth =
+                leaveRepository
+                        .countByEmployeeIdAndStatusAndCreatedAtGreaterThanEqual(
+                                employee.getId(),
+                                LeaveStatus.APPROVED,
+                                currentMonth.atDay(1).atStartOfDay()
+                        );
+
+
+        /*
+         * ---------------------------------------------------------
+         * Documents
+         * ---------------------------------------------------------
+         */
+
+        long totalDocuments =
+                documentRepository.countByEmployeeId(
+                        employee.getId()
+                );
+
+
+        return EmployeeDashboardResponse.builder()
+
+                .employeeId(employee.getId())
+                .employeeCode(employee.getEmployeeCode())
+                .fullName(employee.getFullName())
+                .designation(employee.getDesignation())
+                .department(employee.getDepartment())
+
+                .todayAttendance(todayAttendance)
+                .attendanceDaysThisMonth(attendanceDaysThisMonth)
+
+                .pendingLeaves(pendingLeaves)
+                .approvedLeavesThisMonth(approvedLeavesThisMonth)
+
+                .totalDocuments(totalDocuments)
+
+                .build();
     }
 }

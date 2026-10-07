@@ -44,6 +44,7 @@ public class Attendance {
     private LocalTime checkOut;
 
     @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     private AttendanceStatus status;
 
     @Column(name = "created_at", nullable = false)

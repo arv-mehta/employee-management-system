@@ -18,7 +18,7 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
 
     boolean existsByEmployeeIdAndStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
             Long employeeId,
-            List<String> statuses,
+            List<LeaveStatus> statuses,
             LocalDate endDate,
             LocalDate startDate
     );
@@ -52,5 +52,16 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
     long countLeavesOverlappingDate(
             @Param("status") LeaveStatus status,
             @Param("date") LocalDate date
+    );
+
+    long countByEmployeeIdAndStatus(
+            Long employeeId,
+            LeaveStatus status
+    );
+
+    long countByEmployeeIdAndStatusAndCreatedAtGreaterThanEqual(
+            Long employeeId,
+            LeaveStatus status,
+            LocalDateTime start
     );
 }

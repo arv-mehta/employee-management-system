@@ -47,7 +47,7 @@ public class EmployeeRequest {
     @NotNull
     private LocalDate dateOfJoining;
 
-    @NotBlank
+    @NotNull
     private EmployeeStatus employmentStatus;
 
     private String reportingManager;
