@@ -1,5 +1,7 @@
 package com.force.employee_management.leave.service;
 
+import com.force.employee_management.audit.entity.AuditEntityType;
+import com.force.employee_management.audit.service.AuditLogService;
 import com.force.employee_management.common.entity.LeaveStatus;
 import com.force.employee_management.common.exception.BusinessException;
 import com.force.employee_management.employee.entity.Employee;
@@ -14,6 +16,7 @@ import com.force.employee_management.auth.entity.User;
 import com.force.employee_management.auth.repository.UserRepository;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class LeaveService {
@@ -21,14 +24,18 @@ public class LeaveService {
     private final LeaveRequestRepository leaveRequestRepository;
     private final EmployeeRepository employeeRepository;
     private final UserRepository userRepository;
+    private final AuditLogService auditLogService;
 
     public LeaveService(
             LeaveRequestRepository leaveRequestRepository,
-            EmployeeRepository employeeRepository, UserRepository userRepository
+            EmployeeRepository employeeRepository,
+            UserRepository userRepository,
+            AuditLogService auditLogService
     ) {
         this.leaveRequestRepository = leaveRequestRepository;
         this.employeeRepository = employeeRepository;
         this.userRepository = userRepository;
+        this.auditLogService = auditLogService;
     }
 
     @Transactional(readOnly = true)
@@ -114,7 +121,23 @@ public class LeaveService {
         leave.setApprovedBy(approver.getEmployee());
         leave.setActionByUsername(approver.getUsername());
 
-        return mapToResponse(leaveRequestRepository.save(leave));
+        LeaveRequest saved = leaveRequestRepository.save(leave);
+        auditLogService.record(
+                approver.getUsername(),
+                AuditEntityType.LEAVE_REQUEST,
+                saved.getId(),
+                "LEAVE_APPROVED",
+                Map.of(
+                        "status",
+                        Map.of(
+                                "before", LeaveStatus.PENDING.name(),
+                                "after", LeaveStatus.APPROVED.name()
+                        ),
+                        "employeeId", saved.getEmployee().getId(),
+                        "leaveType", saved.getLeaveType()
+                )
+        );
+        return mapToResponse(saved);
     }
 
     @Transactional(readOnly = true)
@@ -200,7 +223,23 @@ public class LeaveService {
         leave.setApprovedBy(approver.getEmployee());
         leave.setActionByUsername(approver.getUsername());
 
-        return mapToResponse(leaveRequestRepository.save(leave));
+        LeaveRequest saved = leaveRequestRepository.save(leave);
+        auditLogService.record(
+                approver.getUsername(),
+                AuditEntityType.LEAVE_REQUEST,
+                saved.getId(),
+                "LEAVE_REJECTED",
+                Map.of(
+                        "status",
+                        Map.of(
+                                "before", LeaveStatus.PENDING.name(),
+                                "after", LeaveStatus.REJECTED.name()
+                        ),
+                        "employeeId", saved.getEmployee().getId(),
+                        "leaveType", saved.getLeaveType()
+                )
+        );
+        return mapToResponse(saved);
     }
 
     private LeaveRequest getLeave(Long leaveId) {

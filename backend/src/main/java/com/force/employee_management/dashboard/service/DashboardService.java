@@ -68,10 +68,10 @@ public class DashboardService {
                         employee.getEmploymentStatus() == EmployeeStatus.INACTIVE)
                 .count();
 
-        long onLeaveToday = leaveRepository.countLeavesOverlappingDate(
+        long onLeaveToday = leaveRepository.findEmployeeIdsOnLeave(
                 LeaveStatus.APPROVED,
                 today
-        );
+        ).size();
 
         EmployeeStats employeeStats = new EmployeeStats(
                 totalEmployees,
@@ -161,7 +161,7 @@ public class DashboardService {
                 allEmployees.stream()
                         .filter(employee -> employee.getDepartment() != null)
                         .collect(java.util.stream.Collectors.groupingBy(
-                                Employee::getDepartment,
+                                employee -> employee.getDepartment().getLabel(),
                                 LinkedHashMap::new,
                                 java.util.stream.Collectors.counting()
                         ));
@@ -284,7 +284,7 @@ public class DashboardService {
                 .employeeCode(employee.getEmployeeCode())
                 .fullName(employee.getFullName())
                 .designation(employee.getDesignation())
-                .department(employee.getDepartment())
+                .department(employee.getDepartment().getLabel())
 
                 .todayAttendance(todayAttendance)
                 .attendanceDaysThisMonth(attendanceDaysThisMonth)

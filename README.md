@@ -12,3 +12,13 @@ BuildTrack is an employee-management demo with role-based admin and employee wor
 ## Free demo deployment
 
 See [DEMO-DEPLOYMENT.md](./DEMO-DEPLOYMENT.md) for the manual Cloudflare Pages, Render, and Neon setup, required environment variables, and demo data/security limitations. The deployment is for synthetic demo data, not production use.
+
+## Employee API filters and audit history
+
+Admin and manager clients can filter `GET /api/employees` with `status=ALL|ACTIVE|INACTIVE|ON_LEAVE`, optional `department`, `workerType`, `joinedFrom`, `joinedTo`, and `search` query parameters. For example:
+
+```text
+GET /api/employees?status=ON_LEAVE&joinedFrom=2025-01-01&joinedTo=2025-12-31&department=Construction&workerType=FULL_TIME
+```
+
+`ON_LEAVE` means an active employee has an approved leave covering today; that employee is still included in the `ACTIVE` filter. Joining dates use ISO `YYYY-MM-DD` format. Departments are `Construction`, `HR`, `Finance`, `Operations`, `IT`, and `Other`; worker types are `FULL_TIME`, `PART_TIME`, `CONTRACTOR`, `TEMPORARY`, and `INTERN`. `GET /api/employees/status-counts` returns current totals, and `GET /api/employees/options` returns supported filter/form values. Admin and manager audit history is available at `GET /api/audit-logs`, with optional `entityType`, `entityId`, `page`, and `size` parameters. Audit values for personal/contact details and salary are redacted; the log still identifies which fields changed. Previously stored `Constructions` values are read as `Construction` and will normalize to `Construction` when the employee record is next saved. Other unknown department values are returned as `Other` with a server warning.
