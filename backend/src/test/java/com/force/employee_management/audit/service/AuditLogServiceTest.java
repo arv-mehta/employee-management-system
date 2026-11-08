@@ -1,9 +1,11 @@
 package com.force.employee_management.audit.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.force.employee_management.audit.entity.AuditEntityType;
 import com.force.employee_management.audit.entity.AuditLog;
 import com.force.employee_management.audit.repository.AuditLogRepository;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -14,6 +16,8 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
+import static org.assertj.core.api.Assertions.assertThat;
+import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
 class AuditLogServiceTest {
@@ -23,7 +27,10 @@ class AuditLogServiceTest {
 
     @Test
     void recordsActorAndStructuredChangeDetails() throws Exception {
-        AuditLogService service = new AuditLogService(repository, new ObjectMapper());
+        AuditLogService service = new AuditLogService(
+                repository,
+                JsonMapper.builder().build()
+        );
 
         service.record(
                 "manager1",
@@ -42,7 +49,19 @@ class AuditLogServiceTest {
         assertEquals(42L, saved.getEntityId());
         assertEquals(
                 Map.of("employmentStatus", Map.of("before", "ACTIVE", "after", "INACTIVE")),
-                new ObjectMapper().readValue(saved.getDetails(), Map.class)
+                JsonMapper.builder().build().readValue(saved.getDetails(), Map.class)
         );
+    }
+
+    @Test
+    void auditServiceUsesSpringBootJacksonAutoConfiguredMapper() {
+        new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(JacksonAutoConfiguration.class))
+                .withBean(AuditLogRepository.class, () -> repository)
+                .withUserConfiguration(AuditLogService.class)
+                .run(context -> {
+                    assertThat(context).hasSingleBean(JsonMapper.class);
+                    assertThat(context).hasSingleBean(AuditLogService.class);
+                });
     }
 }
