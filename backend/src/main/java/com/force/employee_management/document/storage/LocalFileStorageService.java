@@ -2,6 +2,7 @@ package com.force.employee_management.document.storage;
 
 import com.force.employee_management.document.service.FileStorageService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,6 +12,7 @@ import java.nio.file.*;
 import java.util.UUID;
 
 @Service
+@Profile("!demo")
 public class LocalFileStorageService implements FileStorageService {
 
     private final Path storageLocation;

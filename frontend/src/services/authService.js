@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:8080/api";
+import { API_BASE_URL } from "./api";
 
 export async function login(username, password) {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
