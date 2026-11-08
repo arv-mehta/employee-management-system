@@ -10,6 +10,8 @@ import com.force.employee_management.employee.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import com.force.employee_management.auth.entity.User;
+import com.force.employee_management.auth.repository.UserRepository;
 
 import java.util.List;
 
@@ -33,15 +35,17 @@ public class DocumentService {
     private final EmployeeDocumentRepository documentRepository;
     private final EmployeeRepository employeeRepository;
     private final FileStorageService fileStorageService;
+    private final UserRepository userRepository;
 
     public DocumentService(
             EmployeeDocumentRepository documentRepository,
             EmployeeRepository employeeRepository,
-            FileStorageService fileStorageService
+            FileStorageService fileStorageService, UserRepository userRepository
     ) {
         this.documentRepository = documentRepository;
         this.employeeRepository = employeeRepository;
         this.fileStorageService = fileStorageService;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
@@ -135,6 +139,71 @@ public class DocumentService {
                 );
     }
 
+    @Transactional(readOnly = true)
+    public List<DocumentResponse> getDocumentsForUser(
+            String username
+    ) {
+
+        Employee employee = getEmployeeForUser(username);
+
+        return documentRepository
+                .findByEmployeeIdOrderByCreatedAtDesc(employee.getId())
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    @Transactional
+    public DocumentResponse uploadDocumentForUser(
+            String username,
+            String documentType,
+            MultipartFile file
+    ) {
+
+        Employee employee = getEmployeeForUser(username);
+
+        validateDocument(documentType, file);
+
+        if (!"OTHER".equals(documentType)
+                && documentRepository.existsByEmployeeIdAndDocumentType(
+                employee.getId(),
+                documentType
+        )) {
+
+            throw new BusinessException(
+                    "You already have a "
+                            + documentType
+                            + " document"
+            );
+        }
+
+        String storedFileName =
+                fileStorageService.store(file);
+
+        try {
+
+            EmployeeDocument document =
+                    new EmployeeDocument();
+
+            document.setEmployee(employee);
+            document.setDocumentType(documentType);
+            document.setFileName(file.getOriginalFilename());
+            document.setStoredFileName(storedFileName);
+            document.setContentType(file.getContentType());
+            document.setFileSize(file.getSize());
+
+            return mapToResponse(
+                    documentRepository.save(document)
+            );
+
+        } catch (RuntimeException ex) {
+
+            fileStorageService.delete(storedFileName);
+
+            throw ex;
+        }
+    }
+
     @Transactional
     public void deleteDocument(Long documentId) {
 
@@ -225,5 +294,69 @@ public class DocumentService {
         );
 
         return response;
+    }
+
+    @Transactional(readOnly = true)
+    public EmployeeDocument getDocumentForUser(
+            Long documentId,
+            String username
+    ) {
+
+        Employee employee = getEmployeeForUser(username);
+
+        EmployeeDocument document =
+                documentRepository.findById(documentId)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Document not found"
+                                )
+                        );
+
+        if (!document.getEmployee().getId()
+                .equals(employee.getId())) {
+
+            throw new BusinessException(
+                    "You are not authorized to access this document"
+            );
+        }
+
+        return document;
+    }
+
+    @Transactional
+    public void deleteDocumentForUser(
+            Long documentId,
+            String username
+    ) {
+
+        EmployeeDocument document =
+                getDocumentForUser(
+                        documentId,
+                        username
+                );
+
+        fileStorageService.delete(
+                document.getStoredFileName()
+        );
+
+        documentRepository.delete(document);
+    }
+
+    private Employee getEmployeeForUser(String username) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "User not found"
+                        )
+                );
+
+        if (user.getEmployee() == null) {
+            throw new ResourceNotFoundException(
+                    "Employee profile not linked to user"
+            );
+        }
+
+        return user.getEmployee();
     }
 }

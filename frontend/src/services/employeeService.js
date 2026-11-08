@@ -1,8 +1,6 @@
-import axios from "axios";
-
-const API_URL = "http://localhost:8080/api/employees";
+import api from "./api";
 
 export const getEmployees = async () => {
-  const response = await axios.get(API_URL);
+  const response = await api.get("/employees");
   return response.data;
 };

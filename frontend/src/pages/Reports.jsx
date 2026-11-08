@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
-const REPORT_API = "http://localhost:8080/api/reports";
+const REPORT_API = "/reports";
 
 function Reports() {
   const today = new Date().toISOString().split("T")[0];
@@ -31,13 +31,13 @@ function Reports() {
       let response;
 
       if (reportType === "employees") {
-        response = await axios.get(
+        response = await api.get(
           `${REPORT_API}/employees`
         );
       }
 
       if (reportType === "attendance") {
-        response = await axios.get(
+        response = await api.get(
           `${REPORT_API}/attendance`,
           {
             params: {
@@ -49,7 +49,7 @@ function Reports() {
       }
 
       if (reportType === "leaves") {
-        response = await axios.get(
+        response = await api.get(
           `${REPORT_API}/leaves`,
           {
             params: {
@@ -102,7 +102,7 @@ function Reports() {
         url = `${REPORT_API}/leaves/export`;
       }
 
-      const response = await axios.get(url, {
+      const response = await api.get(url, {
         params:
           reportType === "employees"
             ? {}

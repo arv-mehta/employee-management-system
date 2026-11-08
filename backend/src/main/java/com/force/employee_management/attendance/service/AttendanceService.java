@@ -1,9 +1,14 @@
 package com.force.employee_management.attendance.service;
 
+import com.force.employee_management.auth.entity.User;
+import com.force.employee_management.auth.repository.UserRepository;
 import com.force.employee_management.attendance.dto.AttendanceRequest;
 import com.force.employee_management.attendance.dto.AttendanceResponse;
 import com.force.employee_management.attendance.entity.Attendance;
 import com.force.employee_management.attendance.repository.AttendanceRepository;
+import com.force.employee_management.common.entity.AttendanceStatus;
+import com.force.employee_management.common.exception.BusinessException;
+import com.force.employee_management.common.exception.ResourceNotFoundException;
 import com.force.employee_management.employee.entity.Employee;
 import com.force.employee_management.employee.repository.EmployeeRepository;
 
@@ -11,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -18,13 +24,16 @@ public class AttendanceService {
 
     private final AttendanceRepository attendanceRepository;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
 
     public AttendanceService(
             AttendanceRepository attendanceRepository,
-            EmployeeRepository employeeRepository
+            EmployeeRepository employeeRepository,
+            UserRepository userRepository
     ) {
         this.attendanceRepository = attendanceRepository;
         this.employeeRepository = employeeRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
@@ -38,7 +47,7 @@ public class AttendanceService {
     @Transactional(readOnly = true)
     public List<AttendanceResponse> getEmployeeAttendance(Long employeeId) {
         if (!employeeRepository.existsById(employeeId)) {
-            throw new RuntimeException("Employee not found: " + employeeId);
+            throw new ResourceNotFoundException("Employee not found: " + employeeId);
         }
 
         return attendanceRepository
@@ -46,6 +55,69 @@ public class AttendanceService {
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AttendanceResponse> getAttendanceForUser(String username) {
+        Employee employee = getEmployeeForUser(username);
+
+        return attendanceRepository
+                .findByEmployeeIdOrderByAttendanceDateDesc(employee.getId())
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    @Transactional
+    public AttendanceResponse checkIn(String username) {
+        Employee employee = getEmployeeForUser(username);
+        LocalDate today = LocalDate.now();
+        Attendance attendance = attendanceRepository
+                .findByEmployeeIdAndAttendanceDate(employee.getId(), today)
+                .orElseGet(() -> {
+                    Attendance newAttendance = new Attendance();
+                    newAttendance.setEmployee(employee);
+                    newAttendance.setAttendanceDate(today);
+                    return newAttendance;
+                });
+
+        if (attendance.getCheckIn() != null) {
+            throw new BusinessException("You have already checked in today");
+        }
+
+        if (attendance.getStatus() != null
+                && attendance.getStatus() != AttendanceStatus.PRESENT) {
+            throw new BusinessException(
+                    "Your attendance is already marked as " + attendance.getStatus()
+            );
+        }
+
+        attendance.setCheckIn(LocalTime.now().withNano(0));
+        attendance.setStatus(AttendanceStatus.PRESENT);
+
+        return mapToResponse(attendanceRepository.save(attendance));
+    }
+
+    @Transactional
+    public AttendanceResponse checkOut(String username) {
+        Employee employee = getEmployeeForUser(username);
+        Attendance attendance = attendanceRepository
+                .findByEmployeeIdAndAttendanceDate(employee.getId(), LocalDate.now())
+                .orElseThrow(() ->
+                        new BusinessException("Check in before checking out")
+                );
+
+        if (attendance.getCheckIn() == null) {
+            throw new BusinessException("Check in before checking out");
+        }
+
+        if (attendance.getCheckOut() != null) {
+            throw new BusinessException("You have already checked out today");
+        }
+
+        attendance.setCheckOut(LocalTime.now().withNano(0));
+
+        return mapToResponse(attendanceRepository.save(attendance));
     }
 
     @Transactional
@@ -73,7 +145,7 @@ public class AttendanceService {
         attendance.setAttendanceDate(request.getAttendanceDate());
         attendance.setCheckIn(request.getCheckIn());
         attendance.setCheckOut(request.getCheckOut());
-        attendance.setStatus(request.getStatus().toUpperCase());
+        attendance.setStatus(AttendanceStatus.valueOf(request.getStatus().toUpperCase()));
 
         return mapToResponse(attendanceRepository.save(attendance));
     }
@@ -106,7 +178,7 @@ public class AttendanceService {
 
         attendance.setCheckIn(request.getCheckIn());
         attendance.setCheckOut(request.getCheckOut());
-        attendance.setStatus(request.getStatus().toUpperCase());
+        attendance.setStatus(AttendanceStatus.valueOf(request.getStatus().toUpperCase()));
 
         return mapToResponse(attendanceRepository.save(attendance));
     }
@@ -157,5 +229,18 @@ public class AttendanceService {
         response.setUpdatedAt(attendance.getUpdatedAt());
 
         return response;
+    }
+
+    private Employee getEmployeeForUser(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found")
+                );
+
+        if (user.getEmployee() == null) {
+            throw new BusinessException("Employee profile is not linked to this account");
+        }
+
+        return user.getEmployee();
     }
 }

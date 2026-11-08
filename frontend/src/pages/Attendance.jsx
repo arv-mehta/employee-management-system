@@ -1,329 +1,483 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
-
-const API_URL = "http://localhost:8080";
+import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
 function Attendance() {
+  const { user } = useAuth();
+
+  return user?.role === "EMPLOYEE"
+    ? <EmployeeAttendance user={user} />
+    : <AdminAttendance />;
+}
+
+function AdminAttendance() {
   const [employees, setEmployees] = useState([]);
   const [attendance, setAttendance] = useState({});
-  const [selectedDate, setSelectedDate] = useState(
-    new Date().toISOString().split("T")[0]
-  );
+  const [selectedDate, setSelectedDate] = useState(getLocalDate());
   const [loading, setLoading] = useState(true);
   const [savingEmployee, setSavingEmployee] = useState(null);
+  const [error, setError] = useState("");
+  const [refreshCount, setRefreshCount] = useState(0);
 
   useEffect(() => {
-    loadAttendance();
-  }, [selectedDate]);
+    let active = true;
 
-  const loadAttendance = async () => {
-    setLoading(true);
+    Promise.all([
+      api.get("/employees"),
+      api.get("/attendance", { params: { date: selectedDate } }),
+    ])
+      .then(([employeeResponse, attendanceResponse]) => {
+        if (!active) {
+          return;
+        }
 
-    try {
-      const [employeeResponse, attendanceResponse] = await Promise.all([
-        axios.get(`${API_URL}/api/employees`),
-        axios.get(`${API_URL}/api/attendance`, {
-          params: { date: selectedDate }
-        })
-      ]);
-
-      setEmployees(employeeResponse.data);
-
-      const attendanceMap = {};
-
-      attendanceResponse.data.forEach(record => {
-        attendanceMap[record.employeeId] = record;
+        setEmployees(
+          employeeResponse.data.filter(
+            (employee) => employee.employmentStatus === "ACTIVE"
+          )
+        );
+        setAttendance(
+          Object.fromEntries(
+            attendanceResponse.data.map((record) => [record.employeeId, record])
+          )
+        );
+      })
+      .catch((loadError) => {
+        console.error("Failed to load attendance", loadError);
+        if (active) {
+          setError(
+            loadError.response?.data?.message || "Failed to load attendance."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
       });
 
-      setAttendance(attendanceMap);
-    } catch (error) {
-      console.error("Failed to load attendance", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    return () => {
+      active = false;
+    };
+  }, [selectedDate, refreshCount]);
 
-    const handleStatusChange = (employee, status) => {
+  const handleStatusChange = (employee, status) => {
     const existingRecord = attendance[employee.id];
-
     let checkIn = existingRecord?.checkIn || null;
     let checkOut = existingRecord?.checkOut || null;
 
     if (status === "PRESENT") {
-        checkIn = checkIn || "09:00:00";
-        checkOut = checkOut || "18:00:00";
+      checkIn = checkIn || "09:00:00";
+      checkOut = checkOut || "18:00:00";
+    } else if (status === "HALF_DAY") {
+      checkIn = checkIn || "09:00:00";
+      checkOut = checkOut || "13:00:00";
+    } else if (["ABSENT", "LEAVE", "HOLIDAY"].includes(status)) {
+      checkIn = null;
+      checkOut = null;
     }
 
-    if (status === "HALF_DAY") {
-        checkIn = checkIn || "09:00:00";
-        checkOut = checkOut || "13:00:00";
-    }
-
-    if (["ABSENT", "LEAVE", "HOLIDAY"].includes(status)) {
-        checkIn = null;
-        checkOut = null;
-    }
-
-    setAttendance(prev => ({
-        ...prev,
-        [employee.id]: {
+    setAttendance((previous) => ({
+      ...previous,
+      [employee.id]: {
         ...existingRecord,
         employeeId: employee.id,
         attendanceDate: selectedDate,
         checkIn,
         checkOut,
-        status
-        }
+        status,
+      },
     }));
-    };
+  };
 
-    const saveAttendance = async (employee) => {
+  const handleTimeChange = (employeeId, field, value) => {
+    setAttendance((previous) => ({
+      ...previous,
+      [employeeId]: {
+        ...previous[employeeId],
+        [field]: value || null,
+      },
+    }));
+  };
+
+  const saveAttendance = async (employee) => {
     const record = attendance[employee.id];
 
-    if (!record || !record.status || record.status === "NOT_MARKED") {
-        return;
+    if (!record?.status || record.status === "NOT_MARKED") {
+      return;
     }
 
     setSavingEmployee(employee.id);
+    setError("");
 
     const payload = {
-        employeeId: employee.id,
-        attendanceDate: selectedDate,
-        checkIn: record.checkIn || null,
-        checkOut: record.checkOut || null,
-        status: record.status
+      employeeId: employee.id,
+      attendanceDate: selectedDate,
+      checkIn: record.checkIn || null,
+      checkOut: record.checkOut || null,
+      status: record.status,
     };
 
     try {
-        let response;
+      const response = record.id
+        ? await api.put(`/attendance/${record.id}`, payload)
+        : await api.post("/attendance", payload);
 
-        if (record.id) {
-        response = await axios.put(
-            `${API_URL}/api/attendance/${record.id}`,
-            payload
-        );
-        } else {
-        response = await axios.post(
-            `${API_URL}/api/attendance`,
-            payload
-        );
-        }
-
-        setAttendance(prev => ({
-        ...prev,
-        [employee.id]: response.data
-        }));
-
-    } catch (error) {
-        console.error("Failed to save attendance", error);
-
-        alert(
-        error.response?.data?.message ||
-        "Failed to save attendance"
-        );
+      setAttendance((previous) => ({
+        ...previous,
+        [employee.id]: response.data,
+      }));
+    } catch (saveError) {
+      console.error("Failed to save attendance", saveError);
+      setError(
+        saveError.response?.data?.message || "Failed to save attendance."
+      );
     } finally {
-        setSavingEmployee(null);
+      setSavingEmployee(null);
     }
-    };
-
-  const getStatusClass = (status) => {
-    if (status === "PRESENT") return "status active";
-    if (status === "ABSENT") return "status inactive";
-    return "status";
   };
 
-    const attendanceRecords = Object.values(attendance);
+  const records = Object.values(attendance);
+  const counts = {
+    present: records.filter((record) => record.status === "PRESENT").length,
+    absent: records.filter((record) => record.status === "ABSENT").length,
+    halfDay: records.filter((record) => record.status === "HALF_DAY").length,
+    leave: records.filter((record) => record.status === "LEAVE").length,
+  };
 
-    const presentCount = attendanceRecords.filter(
-    record => record.status === "PRESENT"
-    ).length;
-
-    const absentCount = attendanceRecords.filter(
-    record => record.status === "ABSENT"
-    ).length;
-
-    const halfDayCount = attendanceRecords.filter(
-    record => record.status === "HALF_DAY"
-    ).length;
-
-    const leaveCount = attendanceRecords.filter(
-    record => record.status === "LEAVE"
-    ).length;
   return (
     <main className="dashboard">
-
       <div className="page-header">
         <div>
           <h1>Attendance</h1>
-          <p>Manage daily employee attendance</p>
+          <p>Review and record daily workforce attendance.</p>
         </div>
-
-        <div className="attendance-date">
-          <label>Date</label>
-
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(event) => setSelectedDate(event.target.value)}
-          />
+        <div className="attendance-controls">
+          <button
+            className="secondary-button"
+            disabled={loading}
+            onClick={() => {
+              setLoading(true);
+              setError("");
+              setRefreshCount((count) => count + 1);
+            }}
+          >
+            Refresh
+          </button>
+          <label className="attendance-date">
+            <span>Date</span>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(event) => {
+                setLoading(true);
+                setError("");
+                setSelectedDate(event.target.value);
+              }}
+            />
+          </label>
         </div>
       </div>
 
-    <div className="stats attendance-stats">
+      <div className="stats attendance-stats">
+        <AttendanceStat label="Active employees" value={employees.length} />
+        <AttendanceStat label="Present" value={counts.present} />
+        <AttendanceStat label="Absent" value={counts.absent} />
+        <AttendanceStat label="Half day" value={counts.halfDay} />
+        <AttendanceStat label="On leave" value={counts.leave} />
+      </div>
 
-    <div className="card">
-        <h3>Total Employees</h3>
-        <p>{employees.length}</p>
-    </div>
+      {error && <div className="error-message" role="alert">{error}</div>}
 
-    <div className="card">
-        <h3>Present</h3>
-        <p>{presentCount}</p>
-    </div>
-
-    <div className="card">
-        <h3>Absent</h3>
-        <p>{absentCount}</p>
-    </div>
-
-    <div className="card">
-        <h3>Half Day</h3>
-        <p>{halfDayCount}</p>
-    </div>
-
-    <div className="card">
-        <h3>Leave</h3>
-        <p>{leaveCount}</p>
-    </div>
-
-    </div>
       <div className="employee-table-container">
-
         {loading ? (
-          <div className="attendance-loading">
-            Loading attendance...
-          </div>
+          <div className="attendance-loading">Loading attendance...</div>
         ) : (
-
           <table className="employee-table">
-
             <thead>
               <tr>
-                <th>Employee Code</th>
-                <th>Name</th>
+                <th>Employee</th>
                 <th>Designation</th>
                 <th>Department</th>
-                <th>Check In</th>
-                <th>Check Out</th>
+                <th>Check in</th>
+                <th>Check out</th>
                 <th>Status</th>
-                <th>Mark</th>
+                <th>Action</th>
               </tr>
             </thead>
-
             <tbody>
+              {employees.length === 0 ? (
+                <tr>
+                  <td colSpan="7" className="empty-state">
+                    No active employees found.
+                  </td>
+                </tr>
+              ) : (
+                employees.map((employee) => {
+                  const record = attendance[employee.id];
+                  const status = record?.status || "NOT_MARKED";
+                  const isSaving = savingEmployee === employee.id;
 
-              {employees.map(employee => {
-
-                const record = attendance[employee.id];
-
-                const status = record?.status || "NOT_MARKED";
-
-                return (
-                  <tr key={employee.id}>
-
-                    <td>{employee.employeeCode}</td>
-
-                    <td>{employee.fullName}</td>
-
-                    <td>{employee.designation}</td>
-
-                    <td>{employee.department}</td>
-
-                    <td>
-                    <input
-                        type="time"
-                        value={record?.checkIn?.substring(0, 5) || ""}
-                        disabled={
-                        savingEmployee === employee.id ||
-                        !["PRESENT", "HALF_DAY"].includes(status)
-                        }
-                        onChange={(event) => {
-                        setAttendance(prev => ({
-                            ...prev,
-                            [employee.id]: {
-                            ...prev[employee.id],
-                            checkIn: event.target.value
-                            }
-                        }));
-                        }}
-                    />
-                    </td>
-                    <td>
-                    <input
-                        type="time"
-                        value={record?.checkOut?.substring(0, 5) || ""}
-                        disabled={
-                        savingEmployee === employee.id ||
-                        !["PRESENT", "HALF_DAY"].includes(status)
-                        }
-                        onChange={(event) => {
-                        setAttendance(prev => ({
-                            ...prev,
-                            [employee.id]: {
-                            ...prev[employee.id],
-                            checkOut: event.target.value
-                            }
-                        }));
-                        }}
-                    />
-                    </td>
-                    <td>
-                        <div className="attendance-action">
-                            <select
-                            value={status}
-                            disabled={savingEmployee === employee.id}
-                            onChange={(event) =>
-                                handleStatusChange(
-                                employee,
-                                event.target.value
-                                )
-                            }
-                            >
-                            <option value="NOT_MARKED">Select</option>
-                            <option value="PRESENT">Present</option>
-                            <option value="ABSENT">Absent</option>
-                            <option value="HALF_DAY">Half Day</option>
-                            <option value="LEAVE">Leave</option>
-                            <option value="HOLIDAY">Holiday</option>
-                            </select>
-
-                            <button
-                            className="table-button"
-                            disabled={
-                                savingEmployee === employee.id ||
-                                !record ||
-                                record.status === "NOT_MARKED"
-                            }
-                            onClick={() => saveAttendance(employee)}
-                            >
-                            {savingEmployee === employee.id ? "Saving..." : "Save"}
-                            </button>
-                        </div>
-                    </td>
-                  </tr>
-                );
-              })}
-
+                  return (
+                    <tr key={employee.id}>
+                      <td>
+                        <strong>{employee.fullName}</strong>
+                        <br />
+                        <span className="table-secondary">
+                          {employee.employeeCode}
+                        </span>
+                      </td>
+                      <td>{employee.designation}</td>
+                      <td>{employee.department}</td>
+                      <td>
+                        <input
+                          type="time"
+                          aria-label={`Check in for ${employee.fullName}`}
+                          value={record?.checkIn?.substring(0, 5) || ""}
+                          disabled={isSaving || !["PRESENT", "HALF_DAY"].includes(status)}
+                          onChange={(event) =>
+                            handleTimeChange(employee.id, "checkIn", event.target.value)
+                          }
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="time"
+                          aria-label={`Check out for ${employee.fullName}`}
+                          value={record?.checkOut?.substring(0, 5) || ""}
+                          disabled={isSaving || !["PRESENT", "HALF_DAY"].includes(status)}
+                          onChange={(event) =>
+                            handleTimeChange(employee.id, "checkOut", event.target.value)
+                          }
+                        />
+                      </td>
+                      <td>
+                        <select
+                          aria-label={`Attendance status for ${employee.fullName}`}
+                          value={status}
+                          disabled={isSaving}
+                          onChange={(event) =>
+                            handleStatusChange(employee, event.target.value)
+                          }
+                        >
+                          <option value="NOT_MARKED">Not marked</option>
+                          <option value="PRESENT">Present</option>
+                          <option value="ABSENT">Absent</option>
+                          <option value="HALF_DAY">Half day</option>
+                          <option value="LEAVE">Leave</option>
+                          <option value="HOLIDAY">Holiday</option>
+                        </select>
+                      </td>
+                      <td>
+                        <button
+                          className="table-button"
+                          disabled={isSaving || !record?.status || status === "NOT_MARKED"}
+                          onClick={() => saveAttendance(employee)}
+                        >
+                          {isSaving ? "Saving..." : "Save"}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
-
           </table>
-
         )}
-
       </div>
-
     </main>
   );
+}
+
+function EmployeeAttendance({ user }) {
+  const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const today = getLocalDate();
+  const todayRecord = history.find((record) => record.attendanceDate === today);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadHistory() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const response = await api.get("/attendance/me");
+        if (isMounted) {
+          setHistory(response.data);
+        }
+      } catch (loadError) {
+        console.error("Failed to load personal attendance", loadError);
+        if (isMounted) {
+          setError(
+            loadError.response?.data?.message ||
+            "Unable to load your attendance. Please contact your administrator if your employee profile is not linked."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadHistory();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handlePunch = async (action) => {
+    setSaving(true);
+    setError("");
+
+    try {
+      const response = await api.post(`/attendance/me/${action}`);
+      setHistory((previous) => [
+        response.data,
+        ...previous.filter(
+          (record) => record.attendanceDate !== response.data.attendanceDate
+        ),
+      ]);
+    } catch (punchError) {
+      console.error(`Failed to ${action.replace("-", " ")} attendance`, punchError);
+      setError(
+        punchError.response?.data?.message ||
+        "Unable to update your attendance. Please try again."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const canCheckIn = !todayRecord?.checkIn && todayRecord?.status !== "ABSENT"
+    && todayRecord?.status !== "LEAVE" && todayRecord?.status !== "HOLIDAY";
+  const canCheckOut = Boolean(todayRecord?.checkIn && !todayRecord?.checkOut);
+
+  return (
+    <main className="dashboard">
+      <div className="page-header">
+        <div>
+          <h1>My Attendance</h1>
+          <p>Track today’s work hours and review your recent attendance.</p>
+        </div>
+        <span className="attendance-today">{formatDate(today)}</span>
+      </div>
+
+      {error && <div className="error-message" role="alert">{error}</div>}
+
+      <section className="self-attendance-card">
+        <div className="self-attendance-intro">
+          <span className="self-attendance-eyebrow">TODAY’S SHIFT</span>
+          <h2>{user?.fullName || user?.username || "Your attendance"}</h2>
+          <p>{todayRecord?.status || "Not checked in yet"}</p>
+        </div>
+        <div className="self-attendance-times">
+          <div>
+            <span>Check in</span>
+            <strong>{formatTime(todayRecord?.checkIn)}</strong>
+          </div>
+          <div>
+            <span>Check out</span>
+            <strong>{formatTime(todayRecord?.checkOut)}</strong>
+          </div>
+        </div>
+        <div className="self-attendance-actions">
+          <button
+            className="primary-button"
+            disabled={loading || saving || !canCheckIn}
+            onClick={() => handlePunch("check-in")}
+          >
+            {saving && canCheckIn ? "Updating..." : "Check in"}
+          </button>
+          <button
+            className="secondary-button"
+            disabled={loading || saving || !canCheckOut}
+            onClick={() => handlePunch("check-out")}
+          >
+            {saving && canCheckOut ? "Updating..." : "Check out"}
+          </button>
+        </div>
+      </section>
+
+      <section className="details-card attendance-history">
+        <div className="leave-list-header">
+          <div>
+            <h2>Attendance history</h2>
+            <p className="table-secondary">Your recent recorded work days</p>
+          </div>
+          <span className="attendance-history-count">
+            {history.length} {history.length === 1 ? "record" : "records"}
+          </span>
+        </div>
+
+        {loading ? (
+          <div className="attendance-loading">Loading your attendance...</div>
+        ) : history.length === 0 ? (
+          <div className="empty-state">
+            No attendance records yet. Check in to start today’s record.
+          </div>
+        ) : (
+          <div className="employee-table-container">
+            <table className="employee-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Check in</th>
+                  <th>Check out</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {history.slice(0, 10).map((record) => (
+                  <tr key={record.id}>
+                    <td>{formatDate(record.attendanceDate)}</td>
+                    <td>{formatTime(record.checkIn)}</td>
+                    <td>{formatTime(record.checkOut)}</td>
+                    <td>
+                      <span className={`status ${record.status === "PRESENT" ? "active" : ""}`}>
+                        {record.status.replaceAll("_", " ")}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
+
+function AttendanceStat({ label, value }) {
+  return (
+    <div className="card">
+      <h3>{label}</h3>
+      <p>{value}</p>
+    </div>
+  );
+}
+
+function getLocalDate() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60_000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function formatDate(value) {
+  return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function formatTime(value) {
+  return value ? value.substring(0, 5) : "—";
 }
 
 export default Attendance;

@@ -1,39 +1,76 @@
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import NavigationIcon from "./NavigationIcon";
 
-function Sidebar() {
+function Sidebar({ isOpen, onClose }) {
+
+  const { user } = useAuth();
+
+  const role = user?.role;
+
+  const canManageEmployees =
+    role === "SUPER_ADMIN" || role === "ADMIN";
+
+  const canViewReports =
+    role === "SUPER_ADMIN" || role === "ADMIN";
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${isOpen ? " is-open" : ""}`}>
 
-      <h2>BuildTrack</h2>
+      <NavLink className="brand" to="/" onClick={onClose}>
+        <span className="brand-mark" aria-hidden="true">
+          <NavigationIcon name="building" />
+        </span>
+        <span>
+          <strong>BuildTrack</strong>
+          <small>WORKFORCE</small>
+        </span>
+      </NavLink>
 
-      <nav>
+      <div className="sidebar-section-label">Workspace</div>
 
-        <NavLink to="/">
-          Dashboard
+      <nav aria-label="Main navigation">
+
+        <NavLink to="/" end onClick={onClose}>
+          <NavigationIcon name="dashboard" />
+          <span>Dashboard</span>
         </NavLink>
 
-        <NavLink to="/employees">
-          Employees
+        {canManageEmployees && (
+          <NavLink to="/employees" onClick={onClose}>
+            <NavigationIcon name="employees" />
+            <span>Employees</span>
+          </NavLink>
+        )}
+
+        <NavLink to="/attendance" onClick={onClose}>
+          <NavigationIcon name="attendance" />
+          <span>Attendance</span>
         </NavLink>
 
-        <NavLink to="/attendance">
-          Attendance
+        <NavLink to="/leave" onClick={onClose}>
+          <NavigationIcon name="leave" />
+          <span>Leave</span>
         </NavLink>
 
-        <NavLink to="/leave">
-          Leave
+        <NavLink to="/documents" onClick={onClose}>
+          <NavigationIcon name="documents" />
+          <span>Documents</span>
         </NavLink>
 
-        <NavLink to="/documents">
-          Documents
-        </NavLink>
-
-        <NavLink to="/reports">
-          Reports
-        </NavLink>
+        {canViewReports && (
+          <NavLink to="/reports" onClick={onClose}>
+            <NavigationIcon name="reports" />
+            <span>Reports</span>
+          </NavLink>
+        )}
 
       </nav>
+
+      <div className="sidebar-footer">
+        <span className="sidebar-footer-dot" />
+        <span>People, at work.</span>
+      </div>
 
     </aside>
   );

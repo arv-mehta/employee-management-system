@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
-const EMPLOYEE_API = "http://localhost:8080/api/employees";
-const DOCUMENT_API = "http://localhost:8080/api/documents";
+const EMPLOYEE_API = "/employees";
+const DOCUMENT_API = "/documents";
 
 function Documents() {
+
+  const { user } = useAuth();
+  const isEmployee = user?.role === "EMPLOYEE";
+
   const [employees, setEmployees] = useState([]);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState("");
   const [documents, setDocuments] = useState([]);
@@ -16,58 +21,121 @@ function Documents() {
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
-    loadEmployees();
-  }, []);
+
+    if (isEmployee) {
+      loadMyDocuments();
+    } else {
+      loadEmployees();
+    }
+
+  }, [isEmployee]);
 
   useEffect(() => {
-    if (selectedEmployeeId) {
+
+    if (!isEmployee && selectedEmployeeId) {
       loadDocuments(selectedEmployeeId);
-    } else {
+    }
+
+    if (!isEmployee && !selectedEmployeeId) {
       setDocuments([]);
     }
-  }, [selectedEmployeeId]);
+
+  }, [selectedEmployeeId, isEmployee]);
 
   const loadEmployees = async () => {
+
     try {
+
       setLoading(true);
 
-      const response = await axios.get(EMPLOYEE_API);
+      const response =
+        await api.get(EMPLOYEE_API);
 
       setEmployees(response.data);
+
     } catch (error) {
-      console.error("Failed to load employees", error);
+
+      console.error(
+        "Failed to load employees",
+        error
+      );
 
       alert(
         error.response?.data?.message ||
         "Failed to load employees"
       );
+
     } finally {
+
       setLoading(false);
+
     }
   };
 
-  const loadDocuments = async (employeeId) => {
+  const loadMyDocuments = async () => {
+
     try {
+
       setLoading(true);
 
-      const response = await axios.get(
-        `${DOCUMENT_API}/employee/${employeeId}`
-      );
+      const response =
+        await api.get(`${DOCUMENT_API}/me`);
 
       setDocuments(response.data);
+
     } catch (error) {
-      console.error("Failed to load documents", error);
+
+      console.error(
+        "Failed to load documents",
+        error
+      );
 
       alert(
         error.response?.data?.message ||
         "Failed to load documents"
       );
+
     } finally {
+
       setLoading(false);
+
+    }
+  };
+
+  const loadDocuments = async (employeeId) => {
+
+    try {
+
+      setLoading(true);
+
+      const response =
+        await api.get(
+          `${DOCUMENT_API}/employee/${employeeId}`
+        );
+
+      setDocuments(response.data);
+
+    } catch (error) {
+
+      console.error(
+        "Failed to load documents",
+        error
+      );
+
+      alert(
+        error.response?.data?.message ||
+        "Failed to load documents"
+      );
+
+    } finally {
+
+      setLoading(false);
+
     }
   };
 
   const handleFileChange = (event) => {
+
     const file = event.target.files[0];
 
     if (!file) {
@@ -76,9 +144,14 @@ function Documents() {
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      alert("File size cannot exceed 10 MB");
+
+      alert(
+        "File size cannot exceed 10 MB"
+      );
+
       event.target.value = "";
       setSelectedFile(null);
+
       return;
     }
 
@@ -89,9 +162,14 @@ function Documents() {
     ];
 
     if (!allowedTypes.includes(file.type)) {
-      alert("Only PDF, JPG and PNG files are allowed");
+
+      alert(
+        "Only PDF, JPG and PNG files are allowed"
+      );
+
       event.target.value = "";
       setSelectedFile(null);
+
       return;
     }
 
@@ -99,53 +177,104 @@ function Documents() {
   };
 
   const handleUpload = async (event) => {
+
     event.preventDefault();
 
-    if (!selectedEmployeeId) {
-      alert("Please select an employee");
+    if (!selectedFile) {
+
+      alert("Please select a file");
+
       return;
     }
 
-    if (!selectedFile) {
-      alert("Please select a file");
+    if (!isEmployee && !selectedEmployeeId) {
+
+      alert("Please select an employee");
+
       return;
     }
 
     const formData = new FormData();
 
-    formData.append("documentType", documentType);
-    formData.append("file", selectedFile);
+    formData.append(
+      "documentType",
+      documentType
+    );
+
+    formData.append(
+      "file",
+      selectedFile
+    );
 
     try {
+
       setUploading(true);
 
-      await axios.post(
-        `${DOCUMENT_API}/employee/${selectedEmployeeId}`,
-        formData
-      );
+      if (isEmployee) {
+
+        await api.post(
+          `${DOCUMENT_API}/me`,
+          formData
+        );
+
+      } else {
+
+        await api.post(
+          `${DOCUMENT_API}/employee/${selectedEmployeeId}`,
+          formData
+        );
+
+      }
 
       setSelectedFile(null);
+
       event.target.reset();
 
-      await loadDocuments(selectedEmployeeId);
+      if (isEmployee) {
 
-      alert("Document uploaded successfully");
+        await loadMyDocuments();
+
+      } else {
+
+        await loadDocuments(
+          selectedEmployeeId
+        );
+
+      }
+
+      alert(
+        "Document uploaded successfully"
+      );
+
     } catch (error) {
-      console.error("Failed to upload document", error);
+
+      console.error(
+        "Failed to upload document",
+        error
+      );
 
       alert(
         error.response?.data?.message ||
         "Failed to upload document"
       );
+
     } finally {
+
       setUploading(false);
+
     }
   };
 
   const handleDownload = async (document) => {
+
     try {
-      const response = await axios.get(
-        `${DOCUMENT_API}/${document.id}/download`,
+
+      const url = isEmployee
+        ? `${DOCUMENT_API}/me/${document.id}/download`
+        : `${DOCUMENT_API}/${document.id}/download`;
+
+      const response = await api.get(
+        url,
         {
           responseType: "blob"
         }
@@ -153,14 +282,18 @@ function Documents() {
 
       const blob = new Blob(
         [response.data],
-        { type: document.contentType }
+        {
+          type: document.contentType
+        }
       );
 
-      const url = window.URL.createObjectURL(blob);
+      const urlObject =
+        window.URL.createObjectURL(blob);
 
-      const link = window.document.createElement("a");
+      const link =
+        window.document.createElement("a");
 
-      link.href = url;
+      link.href = urlObject;
       link.download = document.fileName;
 
       window.document.body.appendChild(link);
@@ -169,47 +302,75 @@ function Documents() {
 
       link.remove();
 
-      window.URL.revokeObjectURL(url);
+      window.URL.revokeObjectURL(urlObject);
 
     } catch (error) {
-      console.error("Failed to download document", error);
+
+      console.error(
+        "Failed to download document",
+        error
+      );
 
       alert(
         error.response?.data?.message ||
         "Failed to download document"
       );
+
     }
   };
 
   const handleDelete = async (document) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${document.fileName}"?`
-    );
+
+    const confirmed =
+      window.confirm(
+        `Are you sure you want to delete "${document.fileName}"?`
+      );
 
     if (!confirmed) {
       return;
     }
 
     try {
-      await axios.delete(
-        `${DOCUMENT_API}/${document.id}`
+
+      const url = isEmployee
+        ? `${DOCUMENT_API}/me/${document.id}`
+        : `${DOCUMENT_API}/${document.id}`;
+
+      await api.delete(url);
+
+      if (isEmployee) {
+
+        await loadMyDocuments();
+
+      } else {
+
+        await loadDocuments(
+          selectedEmployeeId
+        );
+
+      }
+
+      alert(
+        "Document deleted successfully"
       );
 
-      await loadDocuments(selectedEmployeeId);
-
-      alert("Document deleted successfully");
-
     } catch (error) {
-      console.error("Failed to delete document", error);
+
+      console.error(
+        "Failed to delete document",
+        error
+      );
 
       alert(
         error.response?.data?.message ||
         "Failed to delete document"
       );
+
     }
   };
 
   const formatFileSize = (bytes) => {
+
     if (bytes < 1024) {
       return `${bytes} B`;
     }
@@ -218,80 +379,120 @@ function Documents() {
       return `${(bytes / 1024).toFixed(1)} KB`;
     }
 
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${(
+      bytes / (1024 * 1024)
+    ).toFixed(1)} MB`;
   };
 
   const formatDate = (dateTime) => {
+
     if (!dateTime) {
       return "-";
     }
 
-    return new Date(dateTime).toLocaleDateString();
+    return new Date(
+      dateTime
+    ).toLocaleDateString();
   };
 
-  const selectedEmployee = employees.find(
-    employee =>
-      String(employee.id) === String(selectedEmployeeId)
-  );
+  const selectedEmployee =
+    employees.find(
+      employee =>
+        String(employee.id) ===
+        String(selectedEmployeeId)
+    );
 
   return (
     <div className="page-container">
 
       <div className="page-header">
+
         <div>
-          <h1>Documents</h1>
+
+          <h1>
+            {isEmployee
+              ? "My Documents"
+              : "Documents"}
+          </h1>
+
           <p>
-            Manage employee identity and other documents
-          </p>
-        </div>
-      </div>
-
-      {/* Employee Selection */}
-
-      <div className="form-section">
-
-        <h2>Select Employee</h2>
-
-        <div className="form-group">
-
-          <label>Employee</label>
-
-          <select
-            value={selectedEmployeeId}
-            onChange={(event) =>
-              setSelectedEmployeeId(event.target.value)
+            {isEmployee
+              ? "Manage your identity and other documents."
+              : "Manage employee identity and other documents"
             }
-          >
-            <option value="">
-              Select an employee
-            </option>
-
-            {employees.map(employee => (
-              <option
-                key={employee.id}
-                value={employee.id}
-              >
-                {employee.employeeCode} - {employee.fullName}
-              </option>
-            ))}
-          </select>
+          </p>
 
         </div>
 
       </div>
+
+      {/* Admin Employee Selection */}
+
+      {!isEmployee && (
+
+        <div className="form-section">
+
+          <h2>Select Employee</h2>
+
+          <div className="form-group">
+
+            <label>Employee</label>
+
+            <select
+              value={selectedEmployeeId}
+              onChange={(event) =>
+                setSelectedEmployeeId(
+                  event.target.value
+                )
+              }
+            >
+
+              <option value="">
+                Select an employee
+              </option>
+
+              {employees.map(employee => (
+
+                <option
+                  key={employee.id}
+                  value={employee.id}
+                >
+                  {employee.employeeCode} -{" "}
+                  {employee.fullName}
+                </option>
+
+              ))}
+
+            </select>
+
+          </div>
+
+        </div>
+
+      )}
 
       {/* Upload Section */}
 
-      {selectedEmployeeId && (
+      {(isEmployee || selectedEmployeeId) && (
+
         <div className="form-section">
 
           <h2>
+
             Upload Document
-            {selectedEmployee && (
-              <span className="table-secondary">
-                {" "}for {selectedEmployee.fullName}
-              </span>
-            )}
+
+            {!isEmployee &&
+              selectedEmployee && (
+
+                <span className="table-secondary">
+
+                  {" "}
+                  for {selectedEmployee.fullName}
+
+                </span>
+
+              )}
+
           </h2>
 
           <form onSubmit={handleUpload}>
@@ -300,14 +501,19 @@ function Documents() {
 
               <div className="form-group">
 
-                <label>Document Type</label>
+                <label>
+                  Document Type
+                </label>
 
                 <select
                   value={documentType}
                   onChange={(event) =>
-                    setDocumentType(event.target.value)
+                    setDocumentType(
+                      event.target.value
+                    )
                   }
                 >
+
                   <option value="AADHAAR">
                     Aadhaar
                   </option>
@@ -319,6 +525,7 @@ function Documents() {
                   <option value="OTHER">
                     Other
                   </option>
+
                 </select>
 
               </div>
@@ -358,46 +565,70 @@ function Documents() {
           </form>
 
         </div>
+
       )}
 
       {/* Documents List */}
 
-      {selectedEmployeeId && (
+      {(isEmployee || selectedEmployeeId) && (
+
         <div className="details-card">
 
           <div className="leave-list-header">
 
             <div>
-              <h2>Employee Documents</h2>
+
+              <h2>
+                {isEmployee
+                  ? "My Documents"
+                  : "Employee Documents"}
+              </h2>
 
               <p className="table-secondary">
+
                 {documents.length} document
-                {documents.length !== 1 ? "s" : ""}
+                {documents.length !== 1
+                  ? "s"
+                  : ""}
+
               </p>
+
             </div>
 
           </div>
 
           {loading ? (
+
             <p>Loading...</p>
+
           ) : documents.length === 0 ? (
+
             <div className="empty-state">
-              No documents uploaded for this employee.
+              {isEmployee
+                ? "You have no documents uploaded."
+                : "No documents uploaded for this employee."
+              }
             </div>
+
           ) : (
+
             <div className="employee-table-container">
 
               <table className="employee-table">
 
                 <thead>
+
                   <tr>
+
                     <th>Document Type</th>
                     <th>File Name</th>
                     <th>File Type</th>
                     <th>Size</th>
                     <th>Uploaded On</th>
                     <th>Actions</th>
+
                   </tr>
+
                 </thead>
 
                 <tbody>
@@ -407,9 +638,11 @@ function Documents() {
                     <tr key={document.id}>
 
                       <td>
+
                         <strong>
                           {document.documentType}
                         </strong>
+
                       </td>
 
                       <td>
@@ -421,11 +654,15 @@ function Documents() {
                       </td>
 
                       <td>
-                        {formatFileSize(document.fileSize)}
+                        {formatFileSize(
+                          document.fileSize
+                        )}
                       </td>
 
                       <td>
-                        {formatDate(document.createdAt)}
+                        {formatDate(
+                          document.createdAt
+                        )}
                       </td>
 
                       <td>
@@ -435,7 +672,9 @@ function Documents() {
                           <button
                             className="table-button"
                             onClick={() =>
-                              handleDownload(document)
+                              handleDownload(
+                                document
+                              )
                             }
                           >
                             Download
@@ -444,7 +683,9 @@ function Documents() {
                           <button
                             className="table-button danger-button"
                             onClick={() =>
-                              handleDelete(document)
+                              handleDelete(
+                                document
+                              )
                             }
                           >
                             Delete
@@ -463,9 +704,11 @@ function Documents() {
               </table>
 
             </div>
+
           )}
 
         </div>
+
       )}
 
     </div>

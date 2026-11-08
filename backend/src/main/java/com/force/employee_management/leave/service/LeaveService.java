@@ -1,5 +1,6 @@
 package com.force.employee_management.leave.service;
 
+import com.force.employee_management.common.entity.LeaveStatus;
 import com.force.employee_management.common.exception.BusinessException;
 import com.force.employee_management.employee.entity.Employee;
 import com.force.employee_management.employee.repository.EmployeeRepository;
@@ -9,26 +10,25 @@ import com.force.employee_management.leave.entity.LeaveRequest;
 import com.force.employee_management.leave.repository.LeaveRequestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.force.employee_management.auth.entity.User;
+import com.force.employee_management.auth.repository.UserRepository;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Service
 public class LeaveService {
 
-    private static final String PENDING = "PENDING";
-    private static final String APPROVED = "APPROVED";
-    private static final String REJECTED = "REJECTED";
-
     private final LeaveRequestRepository leaveRequestRepository;
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
 
     public LeaveService(
             LeaveRequestRepository leaveRequestRepository,
-            EmployeeRepository employeeRepository
+            EmployeeRepository employeeRepository, UserRepository userRepository
     ) {
         this.leaveRequestRepository = leaveRequestRepository;
         this.employeeRepository = employeeRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
@@ -67,7 +67,7 @@ public class LeaveService {
                         new IllegalArgumentException("Employee not found")
                 );
 
-        List<String> blockingStatuses = List.of(PENDING, APPROVED);
+        List<LeaveStatus> blockingStatuses = List.of(LeaveStatus.PENDING, LeaveStatus.APPROVED);
 
         boolean overlapping = leaveRequestRepository
                 .existsByEmployeeIdAndStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
@@ -90,7 +90,7 @@ public class LeaveService {
         leave.setStartDate(request.getStartDate());
         leave.setEndDate(request.getEndDate());
         leave.setReason(request.getReason());
-        leave.setStatus(PENDING);
+        leave.setStatus(LeaveStatus.PENDING);
 
         LeaveRequest saved = leaveRequestRepository.save(leave);
 
@@ -98,45 +98,107 @@ public class LeaveService {
     }
 
     @Transactional
-    public LeaveResponse approveLeave(Long leaveId, Long approvedById) {
+    public LeaveResponse approveLeave(Long leaveId, String actedByUsername) {
 
         LeaveRequest leave = getLeave(leaveId);
 
-        if (!PENDING.equals(leave.getStatus())) {
+        if (!LeaveStatus.PENDING.equals(leave.getStatus())) {
             throw new IllegalArgumentException(
                     "Only pending leave requests can be approved"
             );
         }
 
-        Employee approver = employeeRepository.findById(approvedById)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Approving employee not found")
-                );
+        User approver = getUser(actedByUsername);
 
-        leave.setStatus(APPROVED);
-        leave.setApprovedBy(approver);
+        leave.setStatus(LeaveStatus.APPROVED);
+        leave.setApprovedBy(approver.getEmployee());
+        leave.setActionByUsername(approver.getUsername());
 
         return mapToResponse(leaveRequestRepository.save(leave));
     }
 
+    @Transactional(readOnly = true)
+    public List<LeaveResponse> getLeavesForUser(String username) {
+
+        Employee employee = getEmployeeForUser(username);
+
+        return leaveRequestRepository
+                .findByEmployeeIdOrderByStartDateDesc(employee.getId())
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
     @Transactional
-    public LeaveResponse rejectLeave(Long leaveId, Long rejectedById) {
+    public LeaveResponse applyLeaveForUser(
+            LeaveRequestDto request,
+            String username
+    ) {
+
+        Employee employee = getEmployeeForUser(username);
+
+        if (request.getStartDate().isAfter(request.getEndDate())) {
+            throw new IllegalArgumentException(
+                    "Start date cannot be after end date"
+            );
+        }
+
+        List<LeaveStatus> blockingStatuses =
+                List.of(
+                        LeaveStatus.PENDING,
+                        LeaveStatus.APPROVED
+                );
+
+        boolean overlapping =
+                leaveRequestRepository
+                        .existsByEmployeeIdAndStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                                employee.getId(),
+                                blockingStatuses,
+                                request.getEndDate(),
+                                request.getStartDate()
+                        );
+
+        if (overlapping) {
+            throw new BusinessException(
+                    "You already have a pending or approved leave for this period"
+            );
+        }
+
+        LeaveRequest leave = new LeaveRequest();
+
+        // IMPORTANT:
+        // employee comes from authenticated user,
+        // NOT from request.getEmployeeId()
+        leave.setEmployee(employee);
+
+        leave.setLeaveType(request.getLeaveType());
+        leave.setStartDate(request.getStartDate());
+        leave.setEndDate(request.getEndDate());
+        leave.setReason(request.getReason());
+        leave.setStatus(LeaveStatus.PENDING);
+
+        LeaveRequest saved =
+                leaveRequestRepository.save(leave);
+
+        return mapToResponse(saved);
+    }
+
+    @Transactional
+    public LeaveResponse rejectLeave(Long leaveId, String actedByUsername) {
 
         LeaveRequest leave = getLeave(leaveId);
 
-        if (!PENDING.equals(leave.getStatus())) {
+        if (!LeaveStatus.PENDING.equals(leave.getStatus())) {
             throw new IllegalArgumentException(
                     "Only pending leave requests can be rejected"
             );
         }
 
-        Employee approver = employeeRepository.findById(rejectedById)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Rejecting employee not found")
-                );
+        User approver = getUser(actedByUsername);
 
-        leave.setStatus(REJECTED);
-        leave.setApprovedBy(approver);
+        leave.setStatus(LeaveStatus.REJECTED);
+        leave.setApprovedBy(approver.getEmployee());
+        leave.setActionByUsername(approver.getUsername());
 
         return mapToResponse(leaveRequestRepository.save(leave));
     }
@@ -166,6 +228,11 @@ public class LeaveService {
 
         if (leave.getApprovedBy() != null) {
             response.setApprovedBy(leave.getApprovedBy().getId());
+        }
+
+        if (leave.getActionByUsername() != null) {
+            response.setApprovedByName(leave.getActionByUsername());
+        } else if (leave.getApprovedBy() != null) {
             response.setApprovedByName(leave.getApprovedBy().getFullName());
         }
 
@@ -173,5 +240,30 @@ public class LeaveService {
         response.setUpdatedAt(leave.getUpdatedAt());
 
         return response;
+    }
+
+    private User getUser(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Acting user not found")
+                );
+    }
+
+    private Employee getEmployeeForUser(String username) {
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "User not found"
+                        )
+                );
+
+        if (user.getEmployee() == null) {
+            throw new IllegalArgumentException(
+                    "Employee profile not linked to user"
+            );
+        }
+
+        return user.getEmployee();
     }
 }

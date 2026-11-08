@@ -1,0 +1,107 @@
+.login-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(var(--color-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
+  background-position: center;
+  background-size: 32px 32px;
+}
+
+.login-container {
+  width: min(100%, 390px);
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.login-container h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  text-align: center;
+}
+
+.login-container > p {
+  margin: 5px 0 24px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.login-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.login-container form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-container label {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.login-container input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.login-container input::placeholder {
+  color: var(--color-text-disabled);
+}
+
+.login-container form > p[role="alert"] {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--color-danger-bg);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  font-size: 11px;
+}
+
+.login-container button[type="submit"] {
+  min-height: 40px;
+  margin-top: 3px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.login-container button[type="submit"]:hover {
+  background: var(--color-primary-hover);
+}
+
+.login-container button[type="submit"]:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@media (max-width: 480px) {
+  .login-container {
+    padding: 26px 20px;
+  }
+}

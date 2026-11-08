@@ -1,5 +1,6 @@
 package com.force.employee_management.employee.entity;
 
+import com.force.employee_management.common.entity.EmployeeStatus;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -55,8 +56,9 @@ public class Employee {
     @Column(name = "date_of_joining", nullable = false)
     private LocalDate dateOfJoining;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "employment_status", nullable = false)
-    private String employmentStatus;
+    private EmployeeStatus employmentStatus;
 
     @Column(name = "reporting_manager")
     private String reportingManager;
@@ -202,11 +204,11 @@ public class Employee {
         this.dateOfJoining = dateOfJoining;
     }
 
-    public String getEmploymentStatus() {
+    public EmployeeStatus getEmploymentStatus() {
         return employmentStatus;
     }
 
-    public void setEmploymentStatus(String employmentStatus) {
+    public void setEmploymentStatus(EmployeeStatus employmentStatus) {
         this.employmentStatus = employmentStatus;
     }
 

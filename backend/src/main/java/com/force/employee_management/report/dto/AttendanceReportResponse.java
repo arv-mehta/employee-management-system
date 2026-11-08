@@ -1,5 +1,7 @@
 package com.force.employee_management.report.dto;
 
+import com.force.employee_management.common.entity.AttendanceStatus;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -16,7 +18,7 @@ public class AttendanceReportResponse {
     private LocalTime checkIn;
     private LocalTime checkOut;
 
-    private String status;
+    private AttendanceStatus status;
 
     // Generate getters/setters using IntelliJ
 
@@ -84,11 +86,11 @@ public class AttendanceReportResponse {
         this.checkOut = checkOut;
     }
 
-    public String getStatus() {
+    public AttendanceStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(AttendanceStatus status) {
         this.status = status;
     }
 }

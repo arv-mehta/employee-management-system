@@ -66,7 +66,7 @@ public class ExcelExportService {
                                 ? ""
                                 : employee.getDateOfJoining().toString()
                 );
-                row.createCell(8).setCellValue(employee.getEmploymentStatus());
+                row.createCell(8).setCellValue(employee.getEmploymentStatus().toString());
                 row.createCell(9).setCellValue(employee.getReportingManager());
                 row.createCell(10).setCellValue(employee.getWorkLocation());
             }
@@ -125,7 +125,7 @@ public class ExcelExportService {
                                 ? ""
                                 : record.getCheckOut().toString()
                 );
-                row.createCell(7).setCellValue(record.getStatus());
+                row.createCell(7).setCellValue(record.getStatus().toString());
             }
 
             autoSizeColumns(sheet, columns.length);
@@ -181,7 +181,7 @@ public class ExcelExportService {
                                 ? ""
                                 : leave.getReason()
                 );
-                row.createCell(7).setCellValue(leave.getStatus());
+                row.createCell(7).setCellValue(leave.getStatus().toString());
                 row.createCell(8).setCellValue(
                         leave.getApprovedByName() == null
                                 ? ""

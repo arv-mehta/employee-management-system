@@ -1,5 +1,7 @@
 package com.force.employee_management.attendance.dto;
 
+import com.force.employee_management.common.entity.AttendanceStatus;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -15,7 +17,7 @@ public class AttendanceResponse {
     private LocalDate attendanceDate;
     private LocalTime checkIn;
     private LocalTime checkOut;
-    private String status;
+    private AttendanceStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -46,8 +48,8 @@ public class AttendanceResponse {
     public LocalTime getCheckOut() { return checkOut; }
     public void setCheckOut(LocalTime checkOut) { this.checkOut = checkOut; }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public AttendanceStatus getStatus() { return status; }
+    public void setStatus(AttendanceStatus status) { this.status = status; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
