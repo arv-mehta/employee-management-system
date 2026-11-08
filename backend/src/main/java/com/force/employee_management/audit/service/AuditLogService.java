@@ -1,8 +1,5 @@
 package com.force.employee_management.audit.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.force.employee_management.audit.dto.AuditLogResponse;
 import com.force.employee_management.audit.entity.AuditEntityType;
 import com.force.employee_management.audit.entity.AuditLog;
@@ -11,6 +8,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Map;
 
@@ -22,14 +22,14 @@ public class AuditLogService {
             };
 
     private final AuditLogRepository repository;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
 
     public AuditLogService(
             AuditLogRepository repository,
-            ObjectMapper objectMapper
+            JsonMapper jsonMapper
     ) {
         this.repository = repository;
-        this.objectMapper = objectMapper;
+        this.jsonMapper = jsonMapper;
     }
 
     @Transactional
@@ -85,8 +85,8 @@ public class AuditLogService {
 
     private String writeDetails(Map<String, Object> details) {
         try {
-            return objectMapper.writeValueAsString(details);
-        } catch (JsonProcessingException ex) {
+            return jsonMapper.writeValueAsString(details);
+        } catch (JacksonException ex) {
             throw new IllegalStateException("Could not serialize audit details", ex);
         }
     }
@@ -94,7 +94,7 @@ public class AuditLogService {
     private AuditLogResponse mapToResponse(AuditLog log) {
         try {
             Map<String, Object> details =
-                    objectMapper.readValue(log.getDetails(), DETAILS_TYPE);
+                    jsonMapper.readValue(log.getDetails(), DETAILS_TYPE);
             return new AuditLogResponse(
                     log.getId(),
                     log.getActorUsername(),
@@ -104,7 +104,7 @@ public class AuditLogService {
                     details,
                     log.getOccurredAt()
             );
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalStateException(
                     "Could not read audit details for log " + log.getId(),
                     ex
