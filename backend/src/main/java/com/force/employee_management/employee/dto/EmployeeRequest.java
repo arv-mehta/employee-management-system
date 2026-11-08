@@ -1,6 +1,8 @@
 package com.force.employee_management.employee.dto;
 
 import com.force.employee_management.common.entity.EmployeeStatus;
+import com.force.employee_management.common.entity.Department;
+import com.force.employee_management.common.entity.WorkerType;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -39,8 +41,8 @@ public class EmployeeRequest {
     @NotBlank
     private String designation;
 
-    @NotBlank
-    private String department;
+    @NotNull
+    private Department department;
 
     private String skillSet;
 
@@ -59,6 +61,8 @@ public class EmployeeRequest {
 
     @NotBlank
     private String salaryType;
+
+    private WorkerType workerType;
 
     public String getEmployeeCode() {
         return employeeCode;
@@ -140,12 +144,20 @@ public class EmployeeRequest {
         this.designation = designation;
     }
 
-    public String getDepartment() {
+    public Department getDepartment() {
         return department;
     }
 
-    public void setDepartment(String department) {
+    public void setDepartment(Department department) {
         this.department = department;
+    }
+
+    public WorkerType getWorkerType() {
+        return workerType;
+    }
+
+    public void setWorkerType(WorkerType workerType) {
+        this.workerType = workerType;
     }
 
     public String getSkillSet() {

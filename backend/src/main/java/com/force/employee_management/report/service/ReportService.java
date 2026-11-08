@@ -108,7 +108,7 @@ public class ReportService {
         response.setMobileNumber(employee.getMobileNumber());
         response.setEmail(employee.getEmail());
         response.setDesignation(employee.getDesignation());
-        response.setDepartment(employee.getDepartment());
+        response.setDepartment(employee.getDepartment().getLabel());
         response.setSkillSet(employee.getSkillSet());
         response.setDateOfJoining(employee.getDateOfJoining());
         response.setEmploymentStatus(employee.getEmploymentStatus());
@@ -130,7 +130,7 @@ public class ReportService {
         response.setEmployeeId(employee.getId());
         response.setEmployeeCode(employee.getEmployeeCode());
         response.setEmployeeName(employee.getFullName());
-        response.setDepartment(employee.getDepartment());
+        response.setDepartment(employee.getDepartment().getLabel());
         response.setDesignation(employee.getDesignation());
 
         response.setAttendanceDate(
@@ -168,7 +168,7 @@ public class ReportService {
         response.setEmployeeName(employee.getFullName());
 
         response.setDepartment(
-                employee.getDepartment()
+                employee.getDepartment().getLabel()
         );
 
         response.setLeaveType(

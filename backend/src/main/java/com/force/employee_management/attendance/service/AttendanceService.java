@@ -220,7 +220,7 @@ public class AttendanceService {
         response.setEmployeeCode(attendance.getEmployee().getEmployeeCode());
         response.setEmployeeName(attendance.getEmployee().getFullName());
         response.setDesignation(attendance.getEmployee().getDesignation());
-        response.setDepartment(attendance.getEmployee().getDepartment());
+        response.setDepartment(attendance.getEmployee().getDepartment().getLabel());
         response.setAttendanceDate(attendance.getAttendanceDate());
         response.setCheckIn(attendance.getCheckIn());
         response.setCheckOut(attendance.getCheckOut());

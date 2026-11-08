@@ -1,6 +1,8 @@
 package com.force.employee_management.employee.dto;
 
 import com.force.employee_management.common.entity.EmployeeStatus;
+import com.force.employee_management.common.entity.Department;
+import com.force.employee_management.common.entity.WorkerType;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -19,7 +21,7 @@ public class EmployeeResponse {
     private String currentAddress;
     private String permanentAddress;
     private String designation;
-    private String department;
+    private Department department;
     private String skillSet;
     private LocalDate dateOfJoining;
     private EmployeeStatus employmentStatus;
@@ -27,6 +29,8 @@ public class EmployeeResponse {
     private String workLocation;
     private BigDecimal salary;
     private String salaryType;
+    private WorkerType workerType;
+    private boolean currentlyOnLeave;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -120,12 +124,28 @@ public class EmployeeResponse {
         this.designation = designation;
     }
 
-    public String getDepartment() {
+    public Department getDepartment() {
         return department;
     }
 
-    public void setDepartment(String department) {
+    public void setDepartment(Department department) {
         this.department = department;
+    }
+
+    public WorkerType getWorkerType() {
+        return workerType;
+    }
+
+    public void setWorkerType(WorkerType workerType) {
+        this.workerType = workerType;
+    }
+
+    public boolean isCurrentlyOnLeave() {
+        return currentlyOnLeave;
+    }
+
+    public void setCurrentlyOnLeave(boolean currentlyOnLeave) {
+        this.currentlyOnLeave = currentlyOnLeave;
     }
 
     public String getSkillSet() {

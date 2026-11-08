@@ -1,6 +1,9 @@
 package com.force.employee_management.employee.entity;
 
 import com.force.employee_management.common.entity.EmployeeStatus;
+import com.force.employee_management.common.entity.Department;
+import com.force.employee_management.common.entity.DepartmentConverter;
+import com.force.employee_management.common.entity.WorkerType;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -48,8 +51,9 @@ public class Employee {
     @Column(nullable = false)
     private String designation;
 
+    @Convert(converter = DepartmentConverter.class)
     @Column(nullable = false)
-    private String department;
+    private Department department;
 
     private String skillSet;
 
@@ -71,6 +75,10 @@ public class Employee {
 
     @Column(name = "salary_type", nullable = false)
     private String salaryType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "worker_type")
+    private WorkerType workerType;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -180,12 +188,20 @@ public class Employee {
         this.designation = designation;
     }
 
-    public String getDepartment() {
+    public Department getDepartment() {
         return department;
     }
 
-    public void setDepartment(String department) {
+    public void setDepartment(Department department) {
         this.department = department;
+    }
+
+    public WorkerType getWorkerType() {
+        return workerType;
+    }
+
+    public void setWorkerType(WorkerType workerType) {
+        this.workerType = workerType;
     }
 
     public String getSkillSet() {
