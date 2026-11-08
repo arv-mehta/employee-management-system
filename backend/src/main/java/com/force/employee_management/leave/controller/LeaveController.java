@@ -60,11 +60,11 @@ public class LeaveController {
     @PatchMapping("/{leaveId}/approve")
     public ResponseEntity<LeaveResponse> approveLeave(
             @PathVariable Long leaveId,
-            @RequestParam Long approvedBy
+            Authentication authentication
     ) {
 
         return ResponseEntity.ok(
-                leaveService.approveLeave(leaveId, approvedBy)
+                leaveService.approveLeave(leaveId, authentication.getName())
         );
     }
 
@@ -72,11 +72,11 @@ public class LeaveController {
     @PatchMapping("/{leaveId}/reject")
     public ResponseEntity<LeaveResponse> rejectLeave(
             @PathVariable Long leaveId,
-            @RequestParam Long rejectedBy
+            Authentication authentication
     ) {
 
         return ResponseEntity.ok(
-                leaveService.rejectLeave(leaveId, rejectedBy)
+                leaveService.rejectLeave(leaveId, authentication.getName())
         );
     }
 

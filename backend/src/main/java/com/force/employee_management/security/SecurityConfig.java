@@ -46,8 +46,8 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Allow login
-                        .requestMatchers("/api/auth/**").permitAll()
+                        // Allow login while keeping the current-user endpoint protected.
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 
                         // Allow browser CORS preflight
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 
@@ -25,7 +25,7 @@ function Leave() {
     reason: ""
   });
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -55,10 +55,47 @@ function Leave() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [isEmployee]);
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    const request = isEmployee
+      ? api.get(`${LEAVE_API}/me`).then((response) => ({
+          leaves: response.data,
+          employees: [],
+        }))
+      : Promise.all([api.get(LEAVE_API), api.get(EMPLOYEE_API)]).then(
+          ([leaveResponse, employeeResponse]) => ({
+            leaves: leaveResponse.data,
+            employees: employeeResponse.data,
+          })
+        );
+
+    request
+      .then(({ leaves: loadedLeaves, employees: loadedEmployees }) => {
+        if (active) {
+          setLeaves(loadedLeaves);
+          setEmployees(loadedEmployees);
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to load leave data", error);
+        if (active) {
+          alert(
+            error.response?.data?.message ||
+            "Failed to load leave data"
+          );
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, [isEmployee]);
 
   const handleChange = (event) => {
@@ -144,7 +181,7 @@ function Leave() {
 
     try {
       await api.patch(
-        `${LEAVE_API}/${leave.id}/approve?approvedBy=1`
+        `${LEAVE_API}/${leave.id}/approve`
       );
 
       await loadData();
@@ -172,7 +209,7 @@ function Leave() {
 
     try {
       await api.patch(
-        `${LEAVE_API}/${leave.id}/reject?rejectedBy=1`
+        `${LEAVE_API}/${leave.id}/reject`
       );
 
       await loadData();

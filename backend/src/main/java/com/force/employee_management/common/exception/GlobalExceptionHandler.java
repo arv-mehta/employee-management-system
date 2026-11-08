@@ -141,7 +141,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return buildError(
-                HttpStatus.UNAUTHORIZED,
+                HttpStatus.FORBIDDEN,
                 ex.getMessage(),
                 request.getRequestURI(),
                 null

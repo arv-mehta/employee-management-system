@@ -45,6 +45,9 @@ public class LeaveRequest {
     @JoinColumn(name = "approved_by")
     private Employee approvedBy;
 
+    @Column(name = "action_by_username")
+    private String actionByUsername;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -127,6 +130,14 @@ public class LeaveRequest {
 
     public void setApprovedBy(Employee approvedBy) {
         this.approvedBy = approvedBy;
+    }
+
+    public String getActionByUsername() {
+        return actionByUsername;
+    }
+
+    public void setActionByUsername(String actionByUsername) {
+        this.actionByUsername = actionByUsername;
     }
 
     public LocalDateTime getCreatedAt() {

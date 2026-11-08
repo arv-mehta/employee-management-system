@@ -98,7 +98,7 @@ public class LeaveService {
     }
 
     @Transactional
-    public LeaveResponse approveLeave(Long leaveId, Long approvedById) {
+    public LeaveResponse approveLeave(Long leaveId, String actedByUsername) {
 
         LeaveRequest leave = getLeave(leaveId);
 
@@ -108,13 +108,11 @@ public class LeaveService {
             );
         }
 
-        Employee approver = employeeRepository.findById(approvedById)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Approving employee not found")
-                );
+        User approver = getUser(actedByUsername);
 
         leave.setStatus(LeaveStatus.APPROVED);
-        leave.setApprovedBy(approver);
+        leave.setApprovedBy(approver.getEmployee());
+        leave.setActionByUsername(approver.getUsername());
 
         return mapToResponse(leaveRequestRepository.save(leave));
     }
@@ -186,7 +184,7 @@ public class LeaveService {
     }
 
     @Transactional
-    public LeaveResponse rejectLeave(Long leaveId, Long rejectedById) {
+    public LeaveResponse rejectLeave(Long leaveId, String actedByUsername) {
 
         LeaveRequest leave = getLeave(leaveId);
 
@@ -196,13 +194,11 @@ public class LeaveService {
             );
         }
 
-        Employee approver = employeeRepository.findById(rejectedById)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Rejecting employee not found")
-                );
+        User approver = getUser(actedByUsername);
 
         leave.setStatus(LeaveStatus.REJECTED);
-        leave.setApprovedBy(approver);
+        leave.setApprovedBy(approver.getEmployee());
+        leave.setActionByUsername(approver.getUsername());
 
         return mapToResponse(leaveRequestRepository.save(leave));
     }
@@ -232,6 +228,11 @@ public class LeaveService {
 
         if (leave.getApprovedBy() != null) {
             response.setApprovedBy(leave.getApprovedBy().getId());
+        }
+
+        if (leave.getActionByUsername() != null) {
+            response.setApprovedByName(leave.getActionByUsername());
+        } else if (leave.getApprovedBy() != null) {
             response.setApprovedByName(leave.getApprovedBy().getFullName());
         }
 
@@ -239,6 +240,13 @@ public class LeaveService {
         response.setUpdatedAt(leave.getUpdatedAt());
 
         return response;
+    }
+
+    private User getUser(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Acting user not found")
+                );
     }
 
     private Employee getEmployeeForUser(String username) {

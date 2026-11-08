@@ -21,7 +21,11 @@ import Documents from "./pages/Documents";
 import Reports from "./pages/Reports";
 
 import Login from "./pages/Login";
+import AccessDenied from "./pages/AccessDenied";
 import ProtectedRoute from "./components/ProtectedRoute";
+import RoleRoute from "./components/RoleRoute";
+
+const ADMIN_ROLES = ["SUPER_ADMIN", "ADMIN"];
 
 function AppLayout({ theme, onThemeChange }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -53,25 +57,32 @@ function AppLayout({ theme, onThemeChange }) {
 
                     <Route path="/" element={<Dashboard />} />
 
-                    <Route
-                        path="/employees"
-                        element={<Employees />}
-                    />
+                    <Route element={<RoleRoute allowedRoles={ADMIN_ROLES} />}>
+                        <Route
+                            path="/employees"
+                            element={<Employees />}
+                        />
 
-                    <Route
-                        path="/employees/add"
-                        element={<AddEmployee />}
-                    />
+                        <Route
+                            path="/employees/add"
+                            element={<AddEmployee />}
+                        />
 
-                    <Route
-                        path="/employees/:id"
-                        element={<EmployeeDetails />}
-                    />
+                        <Route
+                            path="/employees/:id"
+                            element={<EmployeeDetails />}
+                        />
 
-                    <Route
-                        path="/employees/:id/edit"
-                        element={<EditEmployee />}
-                    />
+                        <Route
+                            path="/employees/:id/edit"
+                            element={<EditEmployee />}
+                        />
+
+                        <Route
+                            path="/reports"
+                            element={<Reports />}
+                        />
+                    </Route>
 
                     <Route
                         path="/attendance"
@@ -89,8 +100,8 @@ function AppLayout({ theme, onThemeChange }) {
                     />
 
                     <Route
-                        path="/reports"
-                        element={<Reports />}
+                        path="/access-denied"
+                        element={<AccessDenied />}
                     />
 
                 </Routes>
