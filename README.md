@@ -11,7 +11,7 @@ BuildTrack is an employee-management demo with role-based admin and employee wor
 
 ## GitHub Actions builds
 
-Separate frontend and backend workflows run on pull requests targeting `main`, pushes to `main` when their respective files change, and can be started manually from the Actions tab. The frontend workflow runs `npm ci` and `npm run build`; the backend workflow runs `mvn test` with Java 21. They do not deploy the app and require no secrets or paid third-party services. GitHub Actions usage for private repositories is subject to the account's included minutes and storage limits; public repositories use the standard hosted runners without a monthly minutes charge.
+The `Build and test` workflow runs three sequential jobs: quick repository manifest checks, the frontend install/build, then backend tests on Java 21. It runs for pull requests to `main`, pushes to `main` when frontend/backend/workflow files change, and can be started manually from the Actions tab. A failing stage prevents the next stage from running. It does not deploy the app and needs no secrets or paid third-party services. GitHub Actions usage for private repositories is subject to the account's included minutes and storage limits; public repositories use standard hosted runners without a monthly minutes charge.
 
 ## Free demo deployment
 
