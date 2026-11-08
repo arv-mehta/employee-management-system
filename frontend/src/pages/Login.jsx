@@ -48,35 +48,39 @@ export default function Login() {
                 <form onSubmit={handleSubmit}>
 
                     <div>
-                        <label>Username</label>
+                        <label htmlFor="username">Username</label>
 
                         <input
+                            id="username"
                             type="text"
                             value={username}
                             onChange={(e) =>
                                 setUsername(e.target.value)
                             }
                             placeholder="Enter username"
+                            autoComplete="username"
                             required
                         />
                     </div>
 
                     <div>
-                        <label>Password</label>
+                        <label htmlFor="password">Password</label>
 
                         <input
+                            id="password"
                             type="password"
                             value={password}
                             onChange={(e) =>
                                 setPassword(e.target.value)
                             }
                             placeholder="Enter password"
+                            autoComplete="current-password"
                             required
                         />
                     </div>
 
                     {error && (
-                        <p style={{ color: "red" }}>
+                        <p role="alert">
                             {error}
                         </p>
                     )}

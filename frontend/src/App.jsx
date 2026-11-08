@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import "./styles/globals.css";
 import "./styles/components.css";
 import "./styles/pages.css";
+import "./styles/login.css";
 
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
@@ -21,15 +23,31 @@ import Reports from "./pages/Reports";
 import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
 
-function AppLayout() {
+function AppLayout({ theme, onThemeChange }) {
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+
     return (
         <div className="app">
 
-            <Sidebar />
+            <Sidebar
+                isOpen={sidebarOpen}
+                onClose={() => setSidebarOpen(false)}
+            />
+            {sidebarOpen && (
+                <button
+                    className="sidebar-backdrop"
+                    aria-label="Close navigation"
+                    onClick={() => setSidebarOpen(false)}
+                />
+            )}
 
             <div className="main">
 
-                <Header />
+                <Header
+                    theme={theme}
+                    onThemeChange={onThemeChange}
+                    onMenuClick={() => setSidebarOpen(true)}
+                />
 
                 <Routes>
 
@@ -84,6 +102,18 @@ function AppLayout() {
 }
 
 function App() {
+    const [theme, setTheme] = useState(() => {
+        const savedTheme = localStorage.getItem("buildtrack-theme");
+        return ["light", "dark", "system"].includes(savedTheme)
+            ? savedTheme
+            : "system";
+    });
+
+    useEffect(() => {
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem("buildtrack-theme", theme);
+    }, [theme]);
+
     return (
         <BrowserRouter>
 
@@ -98,7 +128,12 @@ function App() {
 
                     <Route
                         path="/*"
-                        element={<AppLayout />}
+                        element={
+                            <AppLayout
+                                theme={theme}
+                                onThemeChange={setTheme}
+                            />
+                        }
                     />
 
                 </Route>
