@@ -9,6 +9,10 @@ BuildTrack is an employee-management demo with role-based admin and employee wor
 - The frontend defaults to `http://localhost:8080/api`; set `VITE_API_BASE_URL` to override it.
 - Local development seeds `admin/admin123`, `manager/manager123`, and `employee/employee123`. Do not use these credentials in a hosted environment.
 
+## GitHub Actions builds
+
+Separate frontend and backend workflows run on pull requests targeting `main`, pushes to `main` when their respective files change, and can be started manually from the Actions tab. The frontend workflow runs `npm ci` and `npm run build`; the backend workflow runs `mvn test` with Java 21. They do not deploy the app and require no secrets or paid third-party services. GitHub Actions usage for private repositories is subject to the account's included minutes and storage limits; public repositories use the standard hosted runners without a monthly minutes charge.
+
 ## Free demo deployment
 
 See [DEMO-DEPLOYMENT.md](./DEMO-DEPLOYMENT.md) for the manual Cloudflare Pages, Render, and Neon setup, required environment variables, and demo data/security limitations. The deployment is for synthetic demo data, not production use.
