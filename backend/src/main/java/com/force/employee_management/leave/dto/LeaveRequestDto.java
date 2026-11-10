@@ -2,12 +2,15 @@ package com.force.employee_management.leave.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.groups.Default;
 
 import java.time.LocalDate;
 
 public class LeaveRequestDto {
 
-    @NotNull
+    public interface AdminRequest extends Default {}
+
+    @NotNull(groups = AdminRequest.class)
     private Long employeeId;
 
     @NotBlank
