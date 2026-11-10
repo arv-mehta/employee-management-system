@@ -1,11 +1,14 @@
 package com.force.employee_management.employee.controller;
 
 import com.force.employee_management.employee.dto.EmployeeRequest;
+import com.force.employee_management.employee.dto.EmployeeBankDetailsRequest;
+import com.force.employee_management.employee.dto.EmployeeBankDetailsResponse;
 import com.force.employee_management.employee.dto.EmployeeListStatus;
 import com.force.employee_management.employee.dto.EmployeeOptionsResponse;
 import com.force.employee_management.employee.dto.EmployeeResponse;
 import com.force.employee_management.employee.dto.EmployeeStatusSummary;
 import com.force.employee_management.employee.service.EmployeeService;
+import com.force.employee_management.employee.service.EmployeeBankDetailsService;
 import com.force.employee_management.common.entity.Department;
 import com.force.employee_management.common.entity.WorkerType;
 import jakarta.validation.Valid;
@@ -23,9 +26,14 @@ import java.util.List;
 public class EmployeeController {
 
     private final EmployeeService employeeService;
+    private final EmployeeBankDetailsService employeeBankDetailsService;
 
-    public EmployeeController(EmployeeService employeeService) {
+    public EmployeeController(
+            EmployeeService employeeService,
+            EmployeeBankDetailsService employeeBankDetailsService
+    ) {
         this.employeeService = employeeService;
+        this.employeeBankDetailsService = employeeBankDetailsService;
     }
 
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
@@ -82,6 +90,55 @@ public class EmployeeController {
             Authentication authentication) {
 
         return ResponseEntity.ok(employeeService.getEmployeeForUser(id, authentication.getName()));
+    }
+
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/me/bank-details")
+    public ResponseEntity<EmployeeBankDetailsResponse> getMyBankDetails(Authentication authentication) {
+        return ResponseEntity.ok(employeeBankDetailsService.getMyBankDetails(authentication.getName()));
+    }
+
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @GetMapping("/me/bank-details/edit")
+    public ResponseEntity<EmployeeBankDetailsResponse> getMyBankDetailsForEdit(Authentication authentication) {
+        return ResponseEntity.ok(employeeBankDetailsService.getMyBankDetailsForEdit(authentication.getName()));
+    }
+
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PutMapping("/me/bank-details")
+    public ResponseEntity<EmployeeBankDetailsResponse> updateMyBankDetails(
+            @Valid @RequestBody EmployeeBankDetailsRequest request,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(
+                employeeBankDetailsService.updateMyBankDetails(request, authentication.getName())
+        );
+    }
+
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @GetMapping("/{id}/bank-details")
+    public ResponseEntity<EmployeeBankDetailsResponse> getEmployeeBankDetails(@PathVariable Long id) {
+        return ResponseEntity.ok(employeeBankDetailsService.getEmployeeBankDetails(id));
+    }
+
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @GetMapping("/{id}/bank-details/edit")
+    public ResponseEntity<EmployeeBankDetailsResponse> getEmployeeBankDetailsForEdit(
+            @PathVariable Long id
+    ) {
+        return ResponseEntity.ok(employeeBankDetailsService.getEmployeeBankDetailsForEdit(id));
+    }
+
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PutMapping("/{id}/bank-details")
+    public ResponseEntity<EmployeeBankDetailsResponse> updateEmployeeBankDetails(
+            @PathVariable Long id,
+            @Valid @RequestBody EmployeeBankDetailsRequest request,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(
+                employeeBankDetailsService.updateEmployeeBankDetails(id, request, authentication.getName())
+        );
     }
 
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
