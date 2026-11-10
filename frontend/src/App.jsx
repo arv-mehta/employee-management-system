@@ -14,6 +14,7 @@ import Employees from "./pages/Employees";
 import AddEmployee from "./pages/AddEmployee";
 import EmployeeDetails from "./pages/EmployeeDetails";
 import EditEmployee from "./pages/EditEmployee";
+import BankDetails from "./pages/BankDetails";
 
 import Attendance from "./pages/Attendance";
 import Leave from "./pages/Leave";
@@ -98,6 +99,13 @@ function AppLayout({ theme, onThemeChange }) {
                         path="/documents"
                         element={<Documents />}
                     />
+
+                    <Route element={<RoleRoute allowedRoles={["EMPLOYEE"]} />}>
+                        <Route
+                            path="/bank-details"
+                            element={<BankDetails />}
+                        />
+                    </Route>
 
                     <Route
                         path="/access-denied"

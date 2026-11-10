@@ -14,6 +14,8 @@ function Sidebar({ isOpen, onClose }) {
   const canViewReports =
     role === "SUPER_ADMIN" || role === "ADMIN";
 
+  const isEmployee = role === "EMPLOYEE";
+
   return (
     <aside className={`sidebar${isOpen ? " is-open" : ""}`}>
 
@@ -40,6 +42,13 @@ function Sidebar({ isOpen, onClose }) {
           <NavLink to="/employees" onClick={onClose}>
             <NavigationIcon name="employees" />
             <span>Employees</span>
+          </NavLink>
+        )}
+
+        {isEmployee && (
+          <NavLink to="/bank-details" onClick={onClose}>
+            <NavigationIcon name="documents" />
+            <span>Bank Details</span>
           </NavLink>
         )}
 
