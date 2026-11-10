@@ -47,6 +47,131 @@
   gap: 14px;
 }
 
+.employee-details-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.employee-details-tabs button {
+  padding: 10px 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.employee-details-tabs button.is-active {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.bank-details-panel {
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.bank-details-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.bank-details-heading h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.bank-details-heading p,
+.bank-details-privacy {
+  margin: 5px 0 0;
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.bank-details-status {
+  padding: 6px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.bank-details-status.is-ready {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.bank-details-grid,
+.bank-details-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.bank-details-value {
+  min-width: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bank-details-value dt,
+.bank-details-field > span {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.bank-details-value dd {
+  overflow-wrap: anywhere;
+  margin: 5px 0 0;
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.bank-details-field {
+  display: grid;
+  gap: 6px;
+}
+
+.bank-details-form input {
+  width: 100%;
+}
+
+.bank-details-field-error,
+.bank-details-error {
+  color: var(--color-danger-text);
+  font-size: 11px;
+}
+
+.bank-details-success {
+  color: var(--color-success-text);
+  font-size: 11px;
+}
+
+.bank-details-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.bank-details-message {
+  padding: 20px;
+  color: var(--color-text-muted);
+}
+
 .detail-row {
   display: flex;
   justify-content: space-between;
@@ -603,6 +728,15 @@
   .details-grid {
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+
+  .bank-details-heading {
+    flex-direction: column;
+  }
+
+  .bank-details-grid,
+  .bank-details-form {
+    grid-template-columns: 1fr;
   }
 
   .detail-row {
