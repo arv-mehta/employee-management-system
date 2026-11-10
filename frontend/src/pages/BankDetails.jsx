@@ -26,7 +26,7 @@ const FIELDS = [
   { name: "branchName", label: "Branch name" },
   { name: "panNumber", label: "PAN", sensitive: true },
   { name: "pfUan", label: "PF / UAN number", sensitive: true },
-  { name: "esicNumber", label: "ESIC number" },
+  { name: "esicNumber", label: "ESIC number", sensitive: true },
 ];
 
 function maskValue(value) {
@@ -62,8 +62,8 @@ function validate(details) {
     errors.panNumber = "Enter a valid PAN, for example ABCDE1234F.";
   }
 
-  if (details.pfUan && !/^\d{12}$/.test(details.pfUan)) {
-    errors.pfUan = "UAN must contain 12 digits.";
+  if (details.pfUan && !/^(\d{12}|[A-Z0-9/-]{1,30})$/i.test(details.pfUan)) {
+    errors.pfUan = "Enter a valid 12-digit UAN or PF member number.";
   }
 
   if (details.esicNumber && !/^\d{17}$/.test(details.esicNumber)) {
@@ -171,6 +171,7 @@ function BankDetails({ readOnly = false }) {
         accountNumber: maskValue(submittedDetails.accountNumber),
         panNumber: maskValue(submittedDetails.panNumber),
         pfUan: maskValue(submittedDetails.pfUan),
+        esicNumber: maskValue(submittedDetails.esicNumber),
       });
       setEditing(false);
       setNotice("Bank details saved successfully.");
