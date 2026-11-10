@@ -463,29 +463,30 @@ function Leave() {
 
             </div>
 
-            <select
-              value={statusFilter}
-              onChange={(event) =>
-                setStatusFilter(event.target.value)
-              }
-            >
-              <option value="ALL">
-                All Status
-              </option>
-
-              <option value="PENDING">
-                Pending
-              </option>
-
-              <option value="APPROVED">
-                Approved
-              </option>
-
-              <option value="REJECTED">
-                Rejected
-              </option>
-
-            </select>
+            <div className="leave-list-controls">
+              <button
+                type="button"
+                className="secondary-button refresh-button"
+                disabled={loading}
+                aria-label="Refresh leave requests"
+                onClick={loadData}
+              >
+                <span aria-hidden="true">↻</span>
+                Refresh
+              </button>
+              <select
+                aria-label="Filter leave requests by status"
+                value={statusFilter}
+                onChange={(event) =>
+                  setStatusFilter(event.target.value)
+                }
+              >
+                <option value="ALL">All Status</option>
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </div>
 
           </div>
 

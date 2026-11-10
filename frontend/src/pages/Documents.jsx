@@ -434,7 +434,7 @@ function Documents() {
 
           <h2>Select Employee</h2>
 
-          <div className="form-group">
+          <div className="form-group document-employee-select">
 
             <label>Employee</label>
 

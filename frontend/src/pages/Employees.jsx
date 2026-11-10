@@ -12,6 +12,7 @@ function Employees() {
   const [departmentFilter, setDepartmentFilter] = useState("ALL");
 
   const navigate = useNavigate();
+  const openEmployee = (employeeId) => navigate(`/employees/${employeeId}`);
 
   useEffect(() => {
     loadEmployees();
@@ -165,7 +166,20 @@ function Employees() {
 
               filteredEmployees.map(employee => (
 
-                <tr key={employee.id}>
+                <tr
+                  key={employee.id}
+                  className="employee-row-clickable"
+                  tabIndex={0}
+                  aria-label={`View ${employee.fullName}`}
+                  onClick={() => openEmployee(employee.id)}
+                  onKeyDown={(event) => {
+                    if (event.target === event.currentTarget &&
+                      (event.key === "Enter" || event.key === " ")) {
+                      event.preventDefault();
+                      openEmployee(employee.id);
+                    }
+                  }}
+                >
 
                   <td>{employee.employeeCode}</td>
 
@@ -189,30 +203,48 @@ function Employees() {
                     </span>
                   </td>
 
-                    <td>
+                  <td>
                     <button
-                        className="table-button"
-                        onClick={() => navigate(`/employees/${employee.id}`)}
+                      type="button"
+                      className="table-button employee-icon-button"
+                      aria-label={`View ${employee.fullName}`}
+                      title="View employee"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        openEmployee(employee.id);
+                      }}
                     >
-                        View
+                      <EmployeeActionIcon type="view" />
                     </button>
 
                     <button
-                        className="table-button"
-                        onClick={() => navigate(`/employees/${employee.id}/edit`)}
+                      type="button"
+                      className="table-button employee-icon-button"
+                      aria-label={`Edit ${employee.fullName}`}
+                      title="Edit employee"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        navigate(`/employees/${employee.id}/edit`);
+                      }}
                     >
-                        Edit
+                      <EmployeeActionIcon type="edit" />
                     </button>
 
                     {employee.employmentStatus === "ACTIVE" && (
-                        <button
+                      <button
+                        type="button"
                         className="table-button deactivate-button"
-                        onClick={() => handleDeactivate(employee)}
-                        >
-                        Deactivate
-                        </button>
+                        aria-label={`Deactivate ${employee.fullName}`}
+                        title="Deactivate employee"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleDeactivate(employee);
+                        }}
+                      >
+                        <EmployeeActionIcon type="deactivate" />
+                      </button>
                     )}
-                    </td>
+                  </td>
 
                 </tr>
 
@@ -231,6 +263,45 @@ function Employees() {
       </div>
 
     </main>
+  );
+}
+
+function EmployeeActionIcon({ type }) {
+  const iconContent = {
+    view: (
+      <>
+        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </>
+    ),
+    edit: (
+      <>
+        <path d="m15 5 4 4" />
+        <path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z" />
+      </>
+    ),
+    deactivate: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m5.6 5.6 12.8 12.8" />
+      </>
+    ),
+  }[type];
+
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {iconContent}
+    </svg>
   );
 }
 

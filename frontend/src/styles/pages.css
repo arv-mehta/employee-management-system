@@ -110,6 +110,86 @@
   width: auto;
 }
 
+.attendance-controls,
+.leave-list-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.refresh-button {
+  white-space: nowrap;
+}
+
+.refresh-button > span {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.attendance-filter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.attendance-filter label {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.attendance-filter select {
+  width: auto;
+  min-width: 150px;
+  min-height: 37px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.attendance-table th:nth-child(4),
+.attendance-table td:nth-child(4),
+.attendance-table th:nth-child(5),
+.attendance-table td:nth-child(5) {
+  width: 110px;
+}
+
+.attendance-table th:nth-child(6),
+.attendance-table td:nth-child(6) {
+  width: 130px;
+}
+
+.attendance-table th:nth-child(7),
+.attendance-table td:nth-child(7) {
+  width: 90px;
+}
+
+.employee-row-clickable {
+  cursor: pointer;
+}
+
+.employee-row-clickable:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.employee-icon-button {
+  width: 32px;
+  min-width: 32px;
+  min-height: 30px;
+  margin-right: 4px;
+  padding: 6px;
+}
+
+.document-employee-select {
+  max-width: 460px;
+}
+
 .attendance-today {
   padding: 7px 10px;
   border: 1px solid var(--color-border);
@@ -286,6 +366,10 @@
   margin-bottom: 14px;
 }
 
+.leave-list-controls select {
+  width: auto;
+}
+
 .leave-list-header h2 {
   margin: 0;
 }
@@ -320,9 +404,10 @@
 
 .report-filters {
   display: grid;
-  grid-template-columns: minmax(180px, 1.4fr) repeat(2, minmax(140px, 1fr));
+  max-width: 860px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
-  gap: 14px;
+  gap: 12px;
 }
 
 .report-actions {
@@ -484,10 +569,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .report-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .report-actions {
     grid-column: 1 / -1;
   }
@@ -564,6 +645,20 @@
     gap: 4px;
   }
 
+  .attendance-controls {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .attendance-filter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .attendance-filter select {
+    width: 100%;
+  }
+
   .leave-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -586,6 +681,16 @@
 
   .leave-list-header {
     flex-direction: column;
+  }
+
+  .leave-list-controls {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .leave-list-controls select {
+    flex: 1;
+    width: 100%;
   }
 
   .leave-list-header select {

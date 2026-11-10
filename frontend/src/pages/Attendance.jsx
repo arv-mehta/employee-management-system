@@ -18,6 +18,7 @@ function AdminAttendance() {
   const [savingEmployee, setSavingEmployee] = useState(null);
   const [error, setError] = useState("");
   const [refreshCount, setRefreshCount] = useState(0);
+  const [statusFilter, setStatusFilter] = useState("ALL");
 
   useEffect(() => {
     let active = true;
@@ -138,6 +139,10 @@ function AdminAttendance() {
   };
 
   const records = Object.values(attendance);
+  const filteredEmployees = employees.filter((employee) => {
+    const status = attendance[employee.id]?.status || "NOT_MARKED";
+    return statusFilter === "ALL" || status === statusFilter;
+  });
   const counts = {
     present: records.filter((record) => record.status === "PRESENT").length,
     absent: records.filter((record) => record.status === "ABSENT").length,
@@ -153,17 +158,6 @@ function AdminAttendance() {
           <p>Review and record daily workforce attendance.</p>
         </div>
         <div className="attendance-controls">
-          <button
-            className="secondary-button"
-            disabled={loading}
-            onClick={() => {
-              setLoading(true);
-              setError("");
-              setRefreshCount((count) => count + 1);
-            }}
-          >
-            Refresh
-          </button>
           <label className="attendance-date">
             <span>Date</span>
             <input
@@ -176,6 +170,19 @@ function AdminAttendance() {
               }}
             />
           </label>
+          <button
+            type="button"
+            className="secondary-button refresh-button"
+            disabled={loading}
+            onClick={() => {
+              setLoading(true);
+              setError("");
+              setRefreshCount((count) => count + 1);
+            }}
+          >
+            <span aria-hidden="true">↻</span>
+            Refresh
+          </button>
         </div>
       </div>
 
@@ -189,11 +196,28 @@ function AdminAttendance() {
 
       {error && <div className="error-message" role="alert">{error}</div>}
 
+      <div className="attendance-filter">
+        <label htmlFor="attendance-status-filter">Filter by status</label>
+        <select
+          id="attendance-status-filter"
+          value={statusFilter}
+          onChange={(event) => setStatusFilter(event.target.value)}
+        >
+          <option value="ALL">All statuses</option>
+          <option value="NOT_MARKED">Not marked</option>
+          <option value="PRESENT">Present</option>
+          <option value="ABSENT">Absent</option>
+          <option value="HALF_DAY">Half day</option>
+          <option value="LEAVE">Leave</option>
+          <option value="HOLIDAY">Holiday</option>
+        </select>
+      </div>
+
       <div className="employee-table-container">
         {loading ? (
           <div className="attendance-loading">Loading attendance...</div>
         ) : (
-          <table className="employee-table">
+          <table className="employee-table attendance-table">
             <thead>
               <tr>
                 <th>Employee</th>
@@ -206,14 +230,16 @@ function AdminAttendance() {
               </tr>
             </thead>
             <tbody>
-              {employees.length === 0 ? (
+              {filteredEmployees.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="empty-state">
-                    No active employees found.
+                    {employees.length === 0
+                      ? "No active employees found."
+                      : "No employees match this status."}
                   </td>
                 </tr>
               ) : (
-                employees.map((employee) => {
+                filteredEmployees.map((employee) => {
                   const record = attendance[employee.id];
                   const status = record?.status || "NOT_MARKED";
                   const isSaving = savingEmployee === employee.id;
