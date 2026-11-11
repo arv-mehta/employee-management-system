@@ -96,8 +96,8 @@ class SalaryStructureServiceTest {
                 org.mockito.ArgumentCaptor.forClass(Map.class);
         verify(auditLogService).record(
                 eq("admin"),
-                eq(AuditEntityType.SALARY_STRUCTURE),
-                isNull(),
+                eq(AuditEntityType.EMPLOYEE),
+                eq(42L),
                 eq("SALARY_STRUCTURE_CREATED"),
                 auditDetails.capture()
         );

@@ -111,8 +111,8 @@ public class SalaryStructureService {
 
         auditLogService.record(
                 actorUsername,
-                AuditEntityType.SALARY_STRUCTURE,
-                saved.getId(),
+                AuditEntityType.EMPLOYEE,
+                employee.getId(),
                 "SALARY_STRUCTURE_CREATED",
                 Map.of(
                         "employeeId", employeeId,
