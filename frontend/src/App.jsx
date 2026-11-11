@@ -15,6 +15,7 @@ import AddEmployee from "./pages/AddEmployee";
 import EmployeeDetails from "./pages/EmployeeDetails";
 import EditEmployee from "./pages/EditEmployee";
 import BankDetails from "./pages/BankDetails";
+import SalaryPage from "./pages/SalaryPage";
 
 import Attendance from "./pages/Attendance";
 import Leave from "./pages/Leave";
@@ -59,6 +60,7 @@ function AppLayout({ theme, onThemeChange }) {
                     <Route path="/" element={<Dashboard />} />
 
                     <Route element={<RoleRoute allowedRoles={ADMIN_ROLES} />}>
+                        <Route path="/payroll" element={<SalaryPage />} />
                         <Route
                             path="/employees"
                             element={<Employees />}
@@ -101,6 +103,7 @@ function AppLayout({ theme, onThemeChange }) {
                     />
 
                     <Route element={<RoleRoute allowedRoles={["EMPLOYEE"]} />}>
+                        <Route path="/my-salary" element={<SalaryPage />} />
                         <Route
                             path="/bank-details"
                             element={<BankDetails />}

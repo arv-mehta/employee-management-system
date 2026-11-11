@@ -46,6 +46,20 @@ function Sidebar({ isOpen, onClose }) {
         )}
 
         {isEmployee && (
+          <NavLink to="/my-salary" onClick={onClose}>
+            <NavigationIcon name="reports" />
+            <span>My Salary</span>
+          </NavLink>
+        )}
+
+        {canManageEmployees && (
+          <NavLink to="/payroll" onClick={onClose}>
+            <NavigationIcon name="reports" />
+            <span>Payroll</span>
+          </NavLink>
+        )}
+
+        {isEmployee && (
           <NavLink to="/bank-details" onClick={onClose}>
             <NavigationIcon name="documents" />
             <span>Bank Details</span>
