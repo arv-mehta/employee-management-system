@@ -46,6 +46,34 @@ function Sidebar({ isOpen, onClose }) {
         )}
 
         {isEmployee && (
+          <NavLink to="/my-salary" onClick={onClose}>
+            <NavigationIcon name="reports" />
+            <span>Salary Structure</span>
+          </NavLink>
+        )}
+
+        {isEmployee && (
+          <NavLink to="/my-payslips" onClick={onClose}>
+            <NavigationIcon name="reports" />
+            <span>My Payslips</span>
+          </NavLink>
+        )}
+
+        {canManageEmployees && (
+          <NavLink to="/payroll" onClick={onClose}>
+            <NavigationIcon name="reports" />
+            <span>Salary Structures</span>
+          </NavLink>
+        )}
+
+        {canManageEmployees && (
+          <NavLink to="/payroll-runs" onClick={onClose}>
+            <NavigationIcon name="reports" />
+            <span>Payroll Runs</span>
+          </NavLink>
+        )}
+
+        {isEmployee && (
           <NavLink to="/bank-details" onClick={onClose}>
             <NavigationIcon name="documents" />
             <span>Bank Details</span>
@@ -71,6 +99,13 @@ function Sidebar({ isOpen, onClose }) {
           <NavLink to="/reports" onClick={onClose}>
             <NavigationIcon name="reports" />
             <span>Reports</span>
+          </NavLink>
+        )}
+
+        {canManageEmployees && (
+          <NavLink to="/payroll-settings" onClick={onClose}>
+            <NavigationIcon name="reports" />
+            <span>Payroll Settings</span>
           </NavLink>
         )}
 
