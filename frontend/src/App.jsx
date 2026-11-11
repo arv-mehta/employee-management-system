@@ -21,6 +21,7 @@ import Attendance from "./pages/Attendance";
 import Leave from "./pages/Leave";
 import Documents from "./pages/Documents";
 import Reports from "./pages/Reports";
+import PayrollSettings from "./pages/PayrollSettings";
 
 import Login from "./pages/Login";
 import AccessDenied from "./pages/AccessDenied";
@@ -84,6 +85,11 @@ function AppLayout({ theme, onThemeChange }) {
                         <Route
                             path="/reports"
                             element={<Reports />}
+                        />
+
+                        <Route
+                            path="/payroll-settings"
+                            element={<PayrollSettings />}
                         />
                     </Route>
 

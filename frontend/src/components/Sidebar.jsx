@@ -88,6 +88,13 @@ function Sidebar({ isOpen, onClose }) {
           </NavLink>
         )}
 
+        {canManageEmployees && (
+          <NavLink to="/payroll-settings" onClick={onClose}>
+            <NavigationIcon name="reports" />
+            <span>Payroll Settings</span>
+          </NavLink>
+        )}
+
       </nav>
 
       <div className="sidebar-footer">

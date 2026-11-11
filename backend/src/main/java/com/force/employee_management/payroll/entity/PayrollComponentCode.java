@@ -1,0 +1,27 @@
+package com.force.employee_management.payroll.entity;
+
+public enum PayrollComponentCode {
+    BASIC,
+    DEARNESS_ALLOWANCE,
+    HRA,
+    SPECIAL_ALLOWANCE,
+    CONVEYANCE_ALLOWANCE,
+    MEDICAL_ALLOWANCE,
+    LTA,
+    SITE_ALLOWANCE,
+    OTHER_FIXED_ALLOWANCE,
+    ATTENDANCE_INCENTIVE,
+    PERFORMANCE_BONUS,
+    OVERTIME_PAY,
+    ARREARS,
+    OTHER_VARIABLE_EARNING,
+    EMPLOYEE_PF,
+    VPF,
+    EMPLOYEE_ESI,
+    PROFESSIONAL_TAX,
+    TDS,
+    LOAN_RECOVERY,
+    OTHER_DEDUCTION,
+    EMPLOYER_PF,
+    EMPLOYER_ESI
+}
