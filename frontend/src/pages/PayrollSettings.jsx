@@ -53,6 +53,7 @@ function emptyPolicy() {
     lopProrationEnabled: false,
     payrollOwnerConfirmed: false,
     componentTreatments: Object.fromEntries(COMPONENTS.map(([code]) => [code, "NOT_CONFIGURED"])),
+    componentProration: Object.fromEntries(COMPONENTS.map(([code]) => [code, false])),
     deductionRules: emptyRules(),
   };
 }
@@ -93,6 +94,7 @@ function policyDraftFromHistory(policies) {
     effectiveFrom: nextPolicyEffectiveDate(policies),
     payrollOwnerConfirmed: false,
     componentTreatments: { ...emptyPolicy().componentTreatments, ...latest.componentTreatments },
+    componentProration: { ...emptyPolicy().componentProration, ...latest.componentProration },
     deductionRules: { ...emptyRules(), ...latest.deductionRules },
   } : emptyPolicy();
 }
@@ -181,6 +183,7 @@ function PayrollSettings() {
           Object.entries(policyDraft.componentTreatments)
             .filter(([, treatment]) => treatment !== "NOT_CONFIGURED")
         ),
+        componentProration: policyDraft.componentProration,
         deductionRules: Object.fromEntries(
           Object.entries(policyDraft.deductionRules).map(([code, rule]) => [code, {
             ...rule,
@@ -300,9 +303,10 @@ function PayrollSettings() {
           <p className="salary-notice">Choose a treatment for each component. Unconfigured components keep the policy from being marked ready for payroll preview.</p>
           <div className="policy-treatment-list">
             {COMPONENTS.map(([code, label]) => (
-              <label key={code}>
+              <div className="policy-treatment-row" key={code}>
                 <span>{label}</span>
                 <select
+                  aria-label={`${label} tax treatment`}
                   value={policyDraft.componentTreatments[code]}
                   onChange={(event) => setPolicyDraft({
                     ...policyDraft,
@@ -313,7 +317,18 @@ function PayrollSettings() {
                   <option value="TAXABLE">Taxable</option>
                   <option value="NON_TAXABLE">Non-taxable</option>
                 </select>
-              </label>
+                <label className="payroll-settings-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={policyDraft.componentProration[code]}
+                    onChange={(event) => setPolicyDraft({
+                      ...policyDraft,
+                      componentProration: { ...policyDraft.componentProration, [code]: event.target.checked },
+                    })}
+                  />
+                  Prorate
+                </label>
+              </div>
             ))}
           </div>
         </section>

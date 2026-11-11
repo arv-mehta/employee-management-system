@@ -22,6 +22,7 @@ public record PayrollPolicyResponse(
         boolean lopProrationEnabled,
         boolean payrollOwnerConfirmed,
         Map<String, ComponentTaxTreatment> componentTreatments,
+        Map<String, Boolean> componentProration,
         Map<String, PayrollDeductionRuleResponse> deductionRules
 ) {
 }

@@ -22,6 +22,8 @@ import Leave from "./pages/Leave";
 import Documents from "./pages/Documents";
 import Reports from "./pages/Reports";
 import PayrollSettings from "./pages/PayrollSettings";
+import PayrollRuns from "./pages/PayrollRuns";
+import MyPayslips from "./pages/MyPayslips";
 
 import Login from "./pages/Login";
 import AccessDenied from "./pages/AccessDenied";
@@ -62,6 +64,7 @@ function AppLayout({ theme, onThemeChange }) {
 
                     <Route element={<RoleRoute allowedRoles={ADMIN_ROLES} />}>
                         <Route path="/payroll" element={<SalaryPage />} />
+                        <Route path="/payroll-runs" element={<PayrollRuns />} />
                         <Route
                             path="/employees"
                             element={<Employees />}
@@ -110,6 +113,7 @@ function AppLayout({ theme, onThemeChange }) {
 
                     <Route element={<RoleRoute allowedRoles={["EMPLOYEE"]} />}>
                         <Route path="/my-salary" element={<SalaryPage />} />
+                        <Route path="/my-payslips" element={<MyPayslips />} />
                         <Route
                             path="/bank-details"
                             element={<BankDetails />}

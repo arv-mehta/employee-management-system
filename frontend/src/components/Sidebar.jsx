@@ -48,14 +48,28 @@ function Sidebar({ isOpen, onClose }) {
         {isEmployee && (
           <NavLink to="/my-salary" onClick={onClose}>
             <NavigationIcon name="reports" />
-            <span>My Salary</span>
+            <span>Salary Structure</span>
+          </NavLink>
+        )}
+
+        {isEmployee && (
+          <NavLink to="/my-payslips" onClick={onClose}>
+            <NavigationIcon name="reports" />
+            <span>My Payslips</span>
           </NavLink>
         )}
 
         {canManageEmployees && (
           <NavLink to="/payroll" onClick={onClose}>
             <NavigationIcon name="reports" />
-            <span>Payroll</span>
+            <span>Salary Structures</span>
+          </NavLink>
+        )}
+
+        {canManageEmployees && (
+          <NavLink to="/payroll-runs" onClick={onClose}>
+            <NavigationIcon name="reports" />
+            <span>Payroll Runs</span>
           </NavLink>
         )}
 

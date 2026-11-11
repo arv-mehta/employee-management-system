@@ -86,6 +86,14 @@ public class PayrollPolicy {
             new EnumMap<>(PayrollComponentCode.class);
 
     @ElementCollection
+    @CollectionTable(name = "payroll_policy_component_proration", joinColumns = @JoinColumn(name = "policy_id"))
+    @MapKeyEnumerated(EnumType.STRING)
+    @MapKeyColumn(name = "component_code", length = 40)
+    @Column(name = "proratable", nullable = false)
+    private Map<PayrollComponentCode, Boolean> componentProration =
+            new EnumMap<>(PayrollComponentCode.class);
+
+    @ElementCollection
     @CollectionTable(name = "payroll_policy_deduction_rules", joinColumns = @JoinColumn(name = "policy_id"))
     @MapKeyEnumerated(EnumType.STRING)
     @MapKeyColumn(name = "deduction_code", length = 40)
@@ -125,6 +133,10 @@ public class PayrollPolicy {
     }
     public void setComponentTreatments(Map<PayrollComponentCode, ComponentTaxTreatment> value) {
         componentTreatments = new EnumMap<>(value);
+    }
+    public Map<PayrollComponentCode, Boolean> getComponentProration() { return componentProration; }
+    public void setComponentProration(Map<PayrollComponentCode, Boolean> value) {
+        componentProration = new EnumMap<>(value);
     }
     public Map<PayrollDeductionCode, PayrollDeductionRule> getDeductionRules() { return deductionRules; }
     public void setDeductionRules(Map<PayrollDeductionCode, PayrollDeductionRule> value) {

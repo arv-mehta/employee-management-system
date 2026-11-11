@@ -95,6 +95,8 @@ public class PayrollPolicyService {
 
         Map<PayrollComponentCode, ComponentTaxTreatment> treatments =
                 buildComponentTreatments(request.getComponentTreatments());
+        Map<PayrollComponentCode, Boolean> proration =
+                buildComponentProration(request.getComponentProration());
         Map<PayrollDeductionCode, PayrollDeductionRule> rules =
                 buildDeductionRules(request.getDeductionRules());
 
@@ -110,6 +112,7 @@ public class PayrollPolicyService {
         policy.setPayrollOwnerConfirmed(true);
         policy.setCreatedBy(actorUsername);
         policy.setComponentTreatments(treatments);
+        policy.setComponentProration(proration);
         policy.setDeductionRules(rules);
 
         PayrollPolicy saved = policyRepository.save(policy);
@@ -245,6 +248,22 @@ public class PayrollPolicyService {
         return rules;
     }
 
+    private Map<PayrollComponentCode, Boolean> buildComponentProration(Map<String, Boolean> requested) {
+        Map<PayrollComponentCode, Boolean> proration = new EnumMap<>(PayrollComponentCode.class);
+        for (PayrollComponentCode code : PayrollComponentCode.values()) {
+            proration.put(code, false);
+        }
+        if (requested == null) return proration;
+        requested.forEach((key, enabled) -> {
+            PayrollComponentCode code = parseCode(key, PayrollComponentCode.class);
+            if (enabled == null) {
+                throw new BusinessException("Proration setting is required for " + key);
+            }
+            proration.put(code, enabled);
+        });
+        return proration;
+    }
+
     private PayrollDeductionRule toRule(PayrollDeductionRuleRequest request, String code) {
         BigDecimal rate = valueOrZero(request.getRatePercent());
         BigDecimal threshold = valueOrZero(request.getThresholdAmount());
@@ -338,6 +357,10 @@ public class PayrollPolicyService {
                     rule.getCapAmount()
             ));
         }
+        Map<String, Boolean> proration = new LinkedHashMap<>();
+        for (PayrollComponentCode code : PayrollComponentCode.values()) {
+            proration.put(code.name(), policy.getComponentProration().getOrDefault(code, false));
+        }
         return new PayrollPolicyResponse(
                 policy.getId(),
                 policy.getEffectiveFrom(),
@@ -351,6 +374,7 @@ public class PayrollPolicyService {
                 policy.isLopProrationEnabled(),
                 policy.isPayrollOwnerConfirmed(),
                 treatments,
+                proration,
                 rules
         );
     }

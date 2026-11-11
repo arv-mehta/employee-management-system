@@ -44,6 +44,8 @@ public class PayrollPolicyRequest {
 
     private Map<String, ComponentTaxTreatment> componentTreatments;
 
+    private Map<String, Boolean> componentProration;
+
     private Map<String, PayrollDeductionRuleRequest> deductionRules;
 
     private boolean payrollOwnerConfirmed;
@@ -76,6 +78,9 @@ public class PayrollPolicyRequest {
     @Size(max = 23)
     public Map<String, ComponentTaxTreatment> getComponentTreatments() { return componentTreatments; }
     public void setComponentTreatments(Map<String, ComponentTaxTreatment> value) { componentTreatments = value; }
+    @Size(max = 23)
+    public Map<String, Boolean> getComponentProration() { return componentProration; }
+    public void setComponentProration(Map<String, Boolean> value) { componentProration = value; }
     @Size(max = 8)
     public Map<String, PayrollDeductionRuleRequest> getDeductionRules() { return deductionRules; }
     public void setDeductionRules(Map<String, PayrollDeductionRuleRequest> value) { deductionRules = value; }
