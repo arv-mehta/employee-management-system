@@ -202,6 +202,20 @@ public class PayrollRunService {
     }
 
     @Transactional
+    public void deleteDraftRun(Long runId, String actorUsername) {
+        PayrollRun run = getDraftRunForUpdate(runId);
+        lineRepository.deleteByRunId(runId);
+        runRepository.delete(run);
+        auditLogService.record(
+                actorUsername,
+                AuditEntityType.PAYROLL_RUN,
+                runId,
+                "PAYROLL_RUN_DRAFT_DELETED",
+                Map.of("year", run.getYear(), "month", run.getMonth())
+        );
+    }
+
+    @Transactional
     public PayrollRunResponse updateLine(
             Long runId,
             Long employeeId,
@@ -427,11 +441,7 @@ public class PayrollRunService {
             amounts.put(code, amount);
         }
 
-        BigDecimal grossBeforeRules = sumCategory(amounts, SalaryComponentCategory.FIXED_EARNING)
-                .add(sumCategory(amounts, SalaryComponentCategory.VARIABLE_EARNING));
-        BigDecimal basic = amounts.getOrDefault(SalaryComponentCode.BASIC, BigDecimal.ZERO);
-        applyConfiguredRules(amounts, policy, basic, grossBeforeRules);
-        applyLossOfPayProration(amounts, line.getPaidDays(), employeeBasis, policy);
+        applyPeriodAdjustments(amounts, policy, line.getPaidDays(), employeeBasis);
 
         RoundingMode roundingMode = roundingMode(policy);
         List<PayslipComponentSnapshot> earnings = new ArrayList<>();
@@ -462,6 +472,10 @@ public class PayrollRunService {
         BigDecimal employerTotal = employerContributions.stream().map(PayslipComponentSnapshot::amount)
                 .reduce(ZERO, BigDecimal::add).setScale(2, roundingMode);
         BigDecimal netPayable = gross.subtract(totalDeductions).setScale(2, roundingMode);
+        if (!PayrollMoney.isValid(gross) || !PayrollMoney.isValid(totalDeductions)
+                || !PayrollMoney.isValid(employerTotal) || !PayrollMoney.isValid(netPayable.abs())) {
+            throw new BusinessException("Payroll totals must have at most 12 digits and 2 decimals");
+        }
         List<String> finalWarnings = new ArrayList<>(warnings);
         if (netPayable.signum() < 0 && !finalWarnings.contains("Estimated net pay is negative")) {
             finalWarnings.add("Estimated net pay is negative");
@@ -536,7 +550,7 @@ public class PayrollRunService {
         );
     }
 
-    private StructureTotals getStructureTotals(
+    StructureTotals getStructureTotals(
             Employee employee,
             List<SalaryStructure> structures,
             LocalDate periodStart,
@@ -551,7 +565,7 @@ public class PayrollRunService {
         BigDecimal totalBasis = periodBasis(periodStart, periodEnd, policy);
 
         for (LocalDate day = periodStart; !day.isAfter(periodEnd); day = day.plusDays(1)) {
-            if (employee.getDateOfJoining().isAfter(day) || !isBasisDay(day, policy)) continue;
+            if (employee.getDateOfJoining().isAfter(day)) continue;
             LocalDate currentDay = day;
             List<SalaryStructure> activeStructures = structures.stream()
                     .filter(structure -> !structure.getEffectiveFrom().isAfter(currentDay))
@@ -566,12 +580,17 @@ public class PayrollRunService {
             SalaryStructure active = activeStructures.getFirst();
             lastStructureId = active.getId();
             BigDecimal dayWeight = salaryDayWeight(day, policy);
-            active.getComponents().forEach((code, amount) ->
-                    totals.merge(
-                            code,
-                            amount.multiply(dayWeight).divide(totalBasis, 10, RoundingMode.HALF_UP),
-                            BigDecimal::add
-                    ));
+            for (SalaryComponentCode code : SalaryComponentCode.values()) {
+                BigDecimal amount = active.getComponents().getOrDefault(code, BigDecimal.ZERO);
+                if (isProratable(code, policy) && policy.getProrationBasis() != PayrollProrationBasis.NONE) {
+                    if (isBasisDay(day, policy)) {
+                        totals.merge(code, amount.multiply(dayWeight).divide(totalBasis, 10, RoundingMode.HALF_UP),
+                                BigDecimal::add);
+                    }
+                } else {
+                    totals.put(code, amount);
+                }
+            }
         }
         return new StructureTotals(totals, hasGap, hasOverlap, lastStructureId);
     }
@@ -604,6 +623,28 @@ public class PayrollRunService {
             }
             amounts.put(componentCode, amount);
         }
+    }
+
+    void applyPeriodAdjustments(
+            Map<SalaryComponentCode, BigDecimal> amounts,
+            PayrollPolicy policy,
+            BigDecimal paidDays,
+            BigDecimal eligibleBasis
+    ) {
+        applyLossOfPayProration(amounts, paidDays, eligibleBasis, policy);
+        BigDecimal gross = sumCategory(amounts, SalaryComponentCategory.FIXED_EARNING)
+                .add(sumCategory(amounts, SalaryComponentCategory.VARIABLE_EARNING));
+        BigDecimal basic = amounts.getOrDefault(SalaryComponentCode.BASIC, BigDecimal.ZERO);
+        applyConfiguredRules(amounts, policy, basic, gross);
+        if (policy == null || !policy.isLopProrationEnabled() || eligibleBasis.signum() <= 0) return;
+        policy.getDeductionRules().forEach((deductionCode, rule) -> {
+            SalaryComponentCode code = SalaryComponentCode.valueOf(deductionCode.name());
+            if (rule.isEnabled() && rule.getBasis() == PayrollRuleBasis.FIXED_AMOUNT
+                    && isProratable(code, policy)) {
+                amounts.computeIfPresent(code,
+                        (key, amount) -> amount.multiply(paidDays).divide(eligibleBasis, 10, RoundingMode.HALF_UP));
+            }
+        });
     }
 
     private Map<SalaryComponentCode, BigDecimal> defaultVariableEarnings(
@@ -782,8 +823,8 @@ public class PayrollRunService {
             if (code.getCategory() != expectedCategory) {
                 throw new BusinessException(code.getLabel() + " is not a " + label + " component");
             }
-            if (amount == null || amount.signum() < 0 || amount.scale() > 2 || amount.precision() > 14) {
-                throw new BusinessException(label + " amounts must be non-negative with at most 2 decimals");
+            if (!PayrollMoney.isValid(amount)) {
+                throw new BusinessException(label + " amounts must be non-negative with at most 12 digits and 2 decimals");
             }
             amounts.put(code, amount.setScale(2));
         });
@@ -1018,7 +1059,7 @@ public class PayrollRunService {
         return "******" + value.substring(value.length() - 4);
     }
 
-    private record StructureTotals(
+    record StructureTotals(
             Map<SalaryComponentCode, BigDecimal> components,
             boolean hasGap,
             boolean hasOverlap,

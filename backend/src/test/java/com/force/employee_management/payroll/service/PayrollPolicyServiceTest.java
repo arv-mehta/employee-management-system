@@ -110,6 +110,19 @@ class PayrollPolicyServiceTest {
     }
 
     @Test
+    void rejectsRuleAmountsThatOverflowTheMoneyColumn() {
+        PayrollDeductionRuleRequest rule = new PayrollDeductionRuleRequest();
+        rule.setThresholdAmount(new BigDecimal("1E+12"));
+        when(policyRepository.findAllByOrderByEffectiveFromDesc()).thenReturn(List.of());
+        when(employerProfileRepository.findByIdForUpdate(EmployerProfile.SINGLETON_ID))
+                .thenReturn(Optional.of(new EmployerProfile()));
+
+        assertThrows(BusinessException.class, () -> service.createPolicyVersion(
+                request(LocalDate.of(2028, 1, 1), Map.of("EMPLOYEE_PF", rule)), "admin"));
+        verify(policyRepository, never()).save(any());
+    }
+
+    @Test
     void storesExplicitlyConfiguredRuleWithoutApplyingIt() {
         PayrollDeductionRuleRequest rule = new PayrollDeductionRuleRequest();
         rule.setEnabled(true);

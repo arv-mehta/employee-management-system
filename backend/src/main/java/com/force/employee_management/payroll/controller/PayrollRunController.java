@@ -52,6 +52,13 @@ public class PayrollRunController {
     }
 
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @DeleteMapping("/runs/{runId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDraftRun(@PathVariable Long runId, Authentication authentication) {
+        payrollRunService.deleteDraftRun(runId, authentication.getName());
+    }
+
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
     @PutMapping("/runs/{runId}/employees/{employeeId}")
     public PayrollRunResponse updateLine(
             @PathVariable Long runId,

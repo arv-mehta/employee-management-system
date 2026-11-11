@@ -140,7 +140,7 @@ public class SalaryStructureService {
                 throw new BusinessException("Unknown salary component: " + entry.getKey());
             }
             BigDecimal amount = entry.getValue();
-            if (amount == null || amount.signum() < 0 || amount.scale() > 2 || amount.precision() > 14) {
+            if (!PayrollMoney.isValid(amount)) {
                 throw new BusinessException(
                         "Salary component amounts must be non-negative and have at most 12 digits and 2 decimals"
                 );

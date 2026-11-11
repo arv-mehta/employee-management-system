@@ -122,6 +122,20 @@ class SalaryStructureServiceTest {
     }
 
     @Test
+    void rejectsWholeAmountsThatOverflowTheMoneyColumn() {
+        when(employeeRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(employee));
+        when(salaryStructureRepository.findByEmployeeIdOrderByEffectiveFromDesc(42L))
+                .thenReturn(List.of());
+
+        assertThrows(BusinessException.class, () -> service.createStructure(
+                42L,
+                request(LocalDate.of(2026, 8, 1), Map.of("BASIC", new BigDecimal("1000000000000"))),
+                "admin"
+        ));
+        verify(salaryStructureRepository, never()).save(any());
+    }
+
+    @Test
     void rejectsDeductionsThatExceedGrossEarnings() {
         when(employeeRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(employee));
         when(salaryStructureRepository.findByEmployeeIdOrderByEffectiveFromDesc(42L))

@@ -298,7 +298,7 @@ public class PayrollPolicyService {
     }
 
     private void validateMoney(BigDecimal value, String label) {
-        if (value.signum() < 0 || value.scale() > 2 || value.precision() > 14) {
+        if (!PayrollMoney.isValid(value)) {
             throw new BusinessException(label + " must be non-negative with at most 12 digits and 2 decimals");
         }
     }

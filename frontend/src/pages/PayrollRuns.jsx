@@ -231,6 +231,29 @@ function PayrollRuns() {
     }
   }
 
+  async function deleteDraftRun() {
+    if (!window.confirm("Delete this draft and all its reviewed inputs? You can then create a new draft for this month.")) return;
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      await api.delete(`/payroll/runs/${run.id}`);
+      const remainingRuns = runs.filter((item) => item.id !== run.id);
+      setRuns(remainingRuns);
+      if (remainingRuns.length > 0) applyRun(remainingRuns[0]);
+      else {
+        setRun(null);
+        setSelectedId("");
+        setInputs({});
+      }
+      setNotice("Draft deleted. You can create a new run for that month.");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not delete the draft payroll run.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (loading && !run) return <main className="dashboard">Loading payroll runs...</main>;
 
   return (
@@ -307,6 +330,9 @@ function PayrollRuns() {
                 </div>
                 {run.status === "DRAFT" && (
                   <div className="payroll-run-actions">
+                    <button type="button" className="secondary-button" onClick={deleteDraftRun} disabled={saving}>
+                      Delete draft
+                    </button>
                     <button type="button" className="secondary-button" onClick={refreshPreview} disabled={saving}>
                       Recalculate preview
                     </button>
