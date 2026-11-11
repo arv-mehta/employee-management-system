@@ -17,6 +17,14 @@ The `Build and test` workflow runs three sequential jobs: quick repository manif
 
 See [DEMO-DEPLOYMENT.md](./DEMO-DEPLOYMENT.md) for the manual Cloudflare Pages, Render, and Neon setup, required environment variables, and demo data/security limitations. The deployment is for synthetic demo data, not production use.
 
+## Employer profile and payroll policy
+
+Payroll settings are admin-only. `GET /api/payroll/employer-profile` masks employer TAN, PAN, GSTIN, CIN, and PF establishment identifiers; the admin editor uses `GET /api/payroll/employer-profile/edit`, and `PUT /api/payroll/employer-profile` creates or updates the single employer profile. Company name, registered address, city, state, and six-digit PIN are required. Optional identifier formats are validated; audits contain changed field names, never identifier values.
+
+`GET /api/payroll/policies` returns effective-dated versions. Save a complete employer profile before creating a policy. `POST /api/payroll/policies` adds a new, payroll-owner-confirmed version; it does not overwrite confirmed versions. A new version closes the prior one on the preceding day, and a conflicting future version must be resolved first. Policies include pay frequency/date rule, ISO currency, LOP-proration basis, rounding mode, component tax treatments, and optional per-rule flat-amount or percentage settings with thresholds/caps. All deduction rules start disabled with zero values, and component treatments start unconfigured. A policy cannot be created without explicit payroll-owner confirmation.
+
+`GET /api/payroll/configuration-status` reports missing employer identity, missing/current/scheduled/expired policy state, unconfigured component treatments, and readiness for a future payroll preview. A preview must not proceed as ready until required identity and all component treatment decisions are configured. Configured flat/percentage rules are simple organization-entered parameters: a rule applies only when its base reaches the configured minimum threshold; an optional cap limits the resulting amount. The application does not implement tax slabs, exemptions, jurisdiction-specific statutory rules, or legal compliance. Payroll owners must verify every setting before use. Employer identity/policies are demo configuration, not legal or tax advice, and finalized payslips/payroll runs are outside this issue.
+
 ## Employee API filters and audit history
 
 Admin and manager clients can filter `GET /api/employees` with `status=ALL|ACTIVE|INACTIVE|ON_LEAVE`, optional `department`, `workerType`, `joinedFrom`, `joinedTo`, and `search` query parameters. For example:

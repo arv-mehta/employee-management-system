@@ -113,6 +113,147 @@
   color: var(--color-success-text);
 }
 
+.payroll-settings {
+  max-width: 1180px;
+}
+
+.payroll-settings-panel,
+.payroll-config-status {
+  margin: 16px 0;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.payroll-settings-panel h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.settings-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.payroll-settings-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.payroll-settings-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px 0;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.payroll-settings-checkbox input {
+  width: auto;
+  min-height: auto;
+  margin-top: 2px;
+}
+
+.policy-config-section {
+  margin-top: 22px;
+}
+
+.policy-config-section h3 {
+  margin: 0 0 8px;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.policy-treatment-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 8px 18px;
+}
+
+.policy-treatment-list label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+}
+
+.policy-treatment-list select {
+  width: auto;
+  min-width: 142px;
+}
+
+.policy-rule {
+  margin-top: 9px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.policy-rule summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.policy-rule summary span {
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.payroll-confirmation {
+  padding: 12px;
+  border: 1px solid var(--color-warning-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-bg);
+}
+
+.payroll-config-status {
+  border-left: 4px solid var(--color-warning-text);
+}
+
+.payroll-config-status.is-ready {
+  border-left-color: var(--color-success);
+}
+
+.payroll-config-status > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--color-text);
+  font-size: 11px;
+}
+
+.payroll-config-status > div span {
+  color: var(--color-text-muted);
+}
+
+.payroll-config-status p {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
 .bank-details-grid,
 .bank-details-form {
   display: grid;

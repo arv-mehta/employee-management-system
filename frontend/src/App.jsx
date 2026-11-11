@@ -15,6 +15,7 @@ import AddEmployee from "./pages/AddEmployee";
 import EmployeeDetails from "./pages/EmployeeDetails";
 import EditEmployee from "./pages/EditEmployee";
 import BankDetails from "./pages/BankDetails";
+import PayrollSettings from "./pages/PayrollSettings";
 
 import Attendance from "./pages/Attendance";
 import Leave from "./pages/Leave";
@@ -82,6 +83,11 @@ function AppLayout({ theme, onThemeChange }) {
                         <Route
                             path="/reports"
                             element={<Reports />}
+                        />
+
+                        <Route
+                            path="/payroll-settings"
+                            element={<PayrollSettings />}
                         />
                     </Route>
 
