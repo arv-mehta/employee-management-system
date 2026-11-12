@@ -4,6 +4,8 @@ import com.force.employee_management.payroll.service.EmployerProfileService;
 import com.force.employee_management.payroll.service.PayrollPolicyService;
 import com.force.employee_management.payroll.service.PayrollRunService;
 import com.force.employee_management.payroll.service.SalaryStructureService;
+import com.force.employee_management.payroll.service.PayslipEmailService;
+import com.force.employee_management.payroll.service.PayslipPdfService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,6 +54,10 @@ class PayrollAuthorizationTest {
         assertThrows(AccessDeniedException.class, () -> runs.getRuns());
         assertThrows(AccessDeniedException.class, () -> salaries.getEmployeeStructures(7L));
         assertThrows(AccessDeniedException.class, settings::getPolicyHistory);
+        PayslipDeliveryController delivery = context.getBean(PayslipDeliveryController.class);
+        assertThrows(AccessDeniedException.class, () -> delivery.send(12L, 44L, employee));
+        assertThrows(AccessDeniedException.class, () -> delivery.download(12L, 44L));
+        verifyNoInteractions(context.getBean(PayslipEmailService.class), context.getBean(PayslipPdfService.class));
         verifyNoInteractions(runService, salaryService, context.getBean(PayrollPolicyService.class));
     }
 
@@ -64,6 +70,8 @@ class PayrollAuthorizationTest {
         salaries.getEmployeeStructures(7L);
         assertThrows(AccessDeniedException.class, () -> runs.getMyPayslips(admin));
         verify(runService).deleteDraftRun(12L, "admin");
+        context.getBean(PayslipDeliveryController.class).send(12L, 44L, admin);
+        verify(context.getBean(PayslipEmailService.class)).send(12L, 44L, "admin");
         verify(salaryService).getEmployeeStructures(7L);
 
         Authentication employee = authenticate("employee", "ROLE_EMPLOYEE");
@@ -71,6 +79,15 @@ class PayrollAuthorizationTest {
         salaries.getMyCurrentStructure(employee);
         verify(runService).getMyPayslips("employee");
         verify(salaryService).getMyCurrentStructure("employee");
+    }
+
+    @Test
+    void anonymousCannotSendOrDownloadPayslips() {
+        SecurityContextHolder.clearContext();
+        PayslipDeliveryController delivery = context.getBean(PayslipDeliveryController.class);
+        assertThrows(org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class,
+                () -> delivery.download(12L, 44L));
+        verifyNoInteractions(runService, context.getBean(PayslipEmailService.class));
     }
 
     private Authentication authenticate(String username, String role) {
@@ -87,6 +104,12 @@ class PayrollAuthorizationTest {
         @Bean SalaryStructureService salaryStructureService() { return mock(SalaryStructureService.class); }
         @Bean EmployerProfileService employerProfileService() { return mock(EmployerProfileService.class); }
         @Bean PayrollPolicyService payrollPolicyService() { return mock(PayrollPolicyService.class); }
+        @Bean PayslipEmailService payslipEmailService() { return mock(PayslipEmailService.class); }
+        @Bean PayslipPdfService payslipPdfService() { return mock(PayslipPdfService.class); }
+        @Bean PayslipDeliveryController payslipDeliveryController(
+                PayrollRunService payroll, PayslipPdfService pdf, PayslipEmailService email) {
+            return new PayslipDeliveryController(payroll, pdf, email);
+        }
         @Bean PayrollRunController payrollRunController(PayrollRunService service) {
             return new PayrollRunController(service);
         }
