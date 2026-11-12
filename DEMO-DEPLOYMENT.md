@@ -42,6 +42,23 @@ The Neon JavaScript agent CLI (`neon init` / `neon deploy`) is not needed here: 
 
 The first request after Render's free service sleeps may take about a minute; Neon may also need to resume its database compute after inactivity. Explain the cold start before the demo begins.
 
+### Optional payslip PDF emails
+
+PDF downloads require no external email account. For manual payslip email delivery, configure:
+
+- `GMAIL_USER`: the dedicated Google account's email address, such as `buildtrack.payroll@gmail.com`.
+- `GMAIL_CLIENT_ID`: the OAuth client ID from your Google Cloud project.
+- `GMAIL_CLIENT_SECRET`: the OAuth client secret, entered privately in Render.
+- `GMAIL_REFRESH_TOKEN`: an offline refresh token authorized by that same Google account with the `https://www.googleapis.com/auth/gmail.send` scope.
+
+Enable Gmail API for the OAuth project's Google Cloud account. Ensure `GMAIL_USER` is the account that granted consent; the application targets that explicit mailbox rather than `users/me` to prevent using a token for a different sender. Use a sending-only scope; reading the mailbox is not required by the application. OAuth consent and token creation are manual setup steps; never paste credentials into chat or source control. Remove unused `RESEND_API_KEY` and `PAYSLIP_EMAIL_FROM` after switching.
+
+The integration uses Gmail's HTTPS API on port 443 rather than SMTP, which is blocked on Render Free's outbound SMTP ports. A personal Gmail account does not require an owned domain; Google account/API sending limits and OAuth policies still apply. External OAuth apps left in Testing generally have seven-day refresh-token expiry for Gmail scopes, so plan consent/verification and token renewal appropriately. Do not assume a production consent setting exempts an app from Google's verification requirements. No provider signup, OAuth consent or paid upgrade is performed by the application.
+
+The new `payslip_email_deliveries` table and its `attempted_at` and `sender_email` columns are created/updated by the current demo's Hibernate `ddl-auto=update`. Deployments using managed migrations must provision the schema before using email delivery. It retains the first recipient, MIME body/PDF, unique message reference (in the existing `idempotency_key` column), preparation/send-attempt times, sender and Gmail acceptance ID; treat it as confidential payroll data. Preserve this table across deployments to retain duplicate-send protection. Unaccepted legacy Resend requests must be reconciled manually; they cannot be sent through Gmail.
+
+After deploying this code and finalizing a synthetic payroll, review the PDF and employee email, then use **Send payslip email**. A success message confirms Gmail acceptance only. OAuth failures before a send attempt can be retried after fixing authorization. Once a send attempt is recorded, any uncertain/failed outcome requires checking the sender's Sent folder (using the stored MIME Message-ID/reference) and manual reconciliation; the application will not automatically retry a non-idempotent Gmail send. Do not delete delivery records to force a resend. SMS is deferred and has no runtime integration.
+
 ### Upgrading an existing database for payroll
 
 Databases created before payroll was added may have an older `audit_logs_entity_type_check` constraint. Hibernate's `ddl-auto=update` does not update that existing constraint, so employer profile, payroll policy, and payroll run writes can fail with SQLSTATE `23514` and roll back.

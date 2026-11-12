@@ -1,6 +1,7 @@
 package com.force.employee_management.common.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import com.force.employee_management.payroll.service.PayslipEmailException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,10 @@ import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(PayslipEmailException.class)
+    public ResponseEntity<ApiError> handlePayslipEmail(PayslipEmailException ex, HttpServletRequest request) {
+        return buildError(HttpStatus.BAD_GATEWAY, ex.getMessage(), request.getRequestURI(), null);
+    }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiError> handleIllegalArgument(

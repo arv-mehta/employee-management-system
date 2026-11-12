@@ -254,6 +254,53 @@ function PayrollRuns() {
     }
   }
 
+  async function sendPayslipEmail(employee) {
+    if (!window.confirm(`Email ${employee.employeeCode}'s finalized payslip PDF to their registered employee email?`)) return;
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const { data } = await api.post(`/payroll/runs/${run.id}/payslips/${employee.id}/email`);
+      setNotice(data.alreadyAccepted
+        ? "This payslip email was already accepted by the email provider; no duplicate was sent."
+        : "Payslip email accepted by the email provider. This does not confirm inbox delivery.");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not confirm payslip email acceptance. Check the sender's Sent folder before attempting another send.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function downloadPayslip(employee) {
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const { data } = await api.get(`/payroll/runs/${run.id}/payslips/${employee.id}/pdf`, { responseType: "blob" });
+      const url = window.URL.createObjectURL(data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `payslip-${run.year}-${String(run.month).padStart(2, "0")}-${employee.id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+    } catch (requestError) {
+      const body = requestError.response?.data;
+      let message = body?.message;
+      if (body instanceof Blob && body.type.includes("json")) {
+        try {
+          message = JSON.parse(await body.text()).message;
+        } catch {
+          message = "Could not read the PDF download error. Please retry.";
+        }
+      }
+      setError(message || "Could not download the payslip PDF.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (loading && !run) return <main className="dashboard">Loading payroll runs...</main>;
 
   return (
@@ -469,6 +516,18 @@ function PayrollRuns() {
                           </div>
                           <p className="payroll-net-words">{employee.payslip.netPayableInWords}</p>
                         </details>
+                      )}
+                      {run.status === "FINALIZED" && employee.payslip && (
+                        <div>
+                          <button type="button" className="secondary-button" disabled={saving}
+                            onClick={() => downloadPayslip(employee)}>
+                            Download payslip PDF
+                          </button>
+                          <button type="button" className="secondary-button" disabled={saving}
+                            onClick={() => sendPayslipEmail(employee)}>
+                            Send payslip email
+                          </button>
+                        </div>
                       )}
                     </article>
                   );
