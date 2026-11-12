@@ -42,6 +42,12 @@ The Neon JavaScript agent CLI (`neon init` / `neon deploy`) is not needed here: 
 
 The first request after Render's free service sleeps may take about a minute; Neon may also need to resume its database compute after inactivity. Explain the cold start before the demo begins.
 
+### Upgrading an existing database for payroll
+
+Databases created before payroll was added may have an older `audit_logs_entity_type_check` constraint. Hibernate's `ddl-auto=update` does not update that existing constraint, so employer profile, payroll policy, and payroll run writes can fail with SQLSTATE `23514` and roll back.
+
+Before deploying the payroll version to an existing database, back up the database and test [`backend/migrations/20261111_expand_audit_entity_types.sql`](backend/migrations/20261111_expand_audit_entity_types.sql) against a copy. Apply it once using an authorized direct PostgreSQL connection; it replaces the check constraint transactionally and retains existing audit rows. If existing rows violate the new constraint, the migration fails and rolls back; investigate those rows rather than deleting them. This project does not automatically run this migration. Once applied, retry the failed request. New databases created by the payroll version already receive the updated constraint.
+
 ## 4. Connect and publish the frontend
 
 Since the backend is already deployed, the next task is to publish the frontend configured to call its Render API.

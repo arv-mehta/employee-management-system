@@ -269,13 +269,17 @@ public class PayrollRunService {
                 throw new BusinessException("Review attendance and pay-day inputs for every employee before finalizing");
             }
             List<String> warnings = lineWarnings(run, line, policy);
-            if (warnings.stream().anyMatch(warning -> warning.startsWith("Missing salary structure")
+            List<String> blockingWarnings = warnings.stream()
+                    .filter(warning -> warning.startsWith("Missing salary structure")
                     || warning.startsWith("Salary structure gap")
                     || warning.startsWith("Overlapping salary structures")
                     || warning.startsWith("Paid and loss-of-pay days must equal")
-                    || warning.startsWith("Estimated net pay is negative"))) {
+                    || warning.startsWith("Estimated net pay is negative"))
+                    .toList();
+            if (!blockingWarnings.isEmpty()) {
                 throw new BusinessException(
-                        "Resolve salary coverage and negative net-pay issues for " + line.getEmployee().getEmployeeCode()
+                        "Cannot finalize payroll for " + line.getEmployee().getEmployeeCode()
+                                + ": " + String.join("; ", blockingWarnings)
                 );
             }
             PayslipResponse snapshot = calculatePayslip(run, line, policy, warnings);

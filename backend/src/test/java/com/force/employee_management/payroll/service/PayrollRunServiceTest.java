@@ -196,6 +196,12 @@ class PayrollRunServiceTest {
         when(bankDetailsService.getEmployeeBankDetails(7L)).thenReturn(bank);
         when(lineRepository.findById(44L)).thenReturn(Optional.of(line));
 
+        structure.setEffectiveFrom(LocalDate.of(2026, 11, 11));
+        BusinessException coverageError = assertThrows(BusinessException.class,
+                () -> service.finalizeRun(12L, "admin"));
+        assertTrue(coverageError.getMessage().contains("Salary structure gap exists during the pay period"));
+        assertFalse(coverageError.getMessage().contains("negative"));
+        structure.setEffectiveFrom(LocalDate.of(2026, 1, 1));
         structure.setComponents(Map.of(
                 SalaryComponentCode.BASIC, new BigDecimal("999999999999.99"),
                 SalaryComponentCode.HRA, new BigDecimal("100.00")));

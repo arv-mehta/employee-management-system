@@ -227,7 +227,7 @@ function SalaryPage() {
             <div className="salary-section-heading">
               <div>
                 <h2>Create salary structure</h2>
-                <p>Saving creates a new history entry; existing structures are not overwritten.</p>
+                <p>Saving creates a new history entry. An uncovered earlier period ends the day before the next structure; existing amounts are not overwritten. After changing salary history, recalculate and review any affected draft payroll, including its manual earnings and deductions.</p>
               </div>
               <label>
                 Effective from
