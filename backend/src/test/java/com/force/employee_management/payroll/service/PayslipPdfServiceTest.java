@@ -7,6 +7,7 @@ import org.openpdf.text.pdf.parser.PdfTextExtractor;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
+import com.force.employee_management.payroll.entity.SalaryComponentCode;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -37,7 +38,23 @@ class PayslipPdfServiceTest {
                 Collections.nCopies(100, PayslipTestData.slip().earnings().getFirst()), LocalDateTime.now());
         try (PdfReader reader = new PdfReader(service.generate(slip))) {
             assertTrue(reader.getNumberOfPages() > 2);
-            assertTrue(new PdfTextExtractor(reader).getTextFromPage(reader.getNumberOfPages()).contains("Confidential"));
+            PdfTextExtractor extractor = new PdfTextExtractor(reader);
+            StringBuilder text = new StringBuilder();
+            int tablePages = 0;
+            for (int page = 1; page <= reader.getNumberOfPages(); page++) {
+                String pageText = extractor.getTextFromPage(page);
+                text.append(pageText);
+                assertTrue(pageText.contains("Page " + page));
+                if (pageText.contains("Basic pay")) {
+                    assertTrue(pageText.contains("Earnings"));
+                    assertTrue(pageText.contains("Deductions"));
+                    tablePages++;
+                }
+            }
+            assertTrue(tablePages >= 2);
+            assertEquals(100, text.toString().split("Basic pay", -1).length - 1);
+            assertTrue(text.toString().contains("Rupees Twenty seven thousand Only"));
+            assertTrue(text.toString().contains("not confirmation of a bank transfer"));
         }
     }
 
@@ -47,5 +64,23 @@ class PayslipPdfServiceTest {
                 "Demo", PayslipTestData.slip().earnings(), null)));
         assertThrows(BusinessException.class, () -> service.generate(PayslipTestData.slip(
                 "Demo \uD83D\uDE00", PayslipTestData.slip().earnings(), LocalDateTime.now())));
+    }
+
+    @Test
+    void fullComponentCatalogFitsOneA4PageWithoutOmittingZeroAmounts() throws Exception {
+        var slip = PayslipTestData.fullSlip();
+        try (PdfReader reader = new PdfReader(service.generate(slip))) {
+            assertEquals(1, reader.getNumberOfPages(), "A standard full-catalog payslip should fit one page");
+            assertEquals(595, Math.round(reader.getPageSize(1).getWidth()));
+            assertEquals(842, Math.round(reader.getPageSize(1).getHeight()));
+            String text = new PdfTextExtractor(reader).getTextFromPage(1);
+            for (var component : SalaryComponentCode.values()) {
+                assertTrue(text.contains(component.getLabel()), component.getLabel());
+            }
+            assertTrue(text.contains("NET PAYABLE"));
+            assertTrue(text.contains("Page 1"));
+            assertTrue(text.contains("No signature is required"));
+            assertTrue(text.contains("0.00"));
+        }
     }
 }

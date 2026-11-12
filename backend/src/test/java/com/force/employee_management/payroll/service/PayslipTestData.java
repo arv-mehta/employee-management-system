@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Arrays;
 
 public final class PayslipTestData {
     private PayslipTestData() {
@@ -38,5 +39,25 @@ public final class PayslipTestData {
                         ComponentTaxTreatment.TAXABLE, false)),
                 new BigDecimal("30000.00"), new BigDecimal("3000.00"), new BigDecimal("27000.00"),
                 new BigDecimal("3000.00"), "Rupees Twenty seven thousand Only", 5L, 3L, finalizedAt);
+    }
+
+    public static PayslipResponse fullSlip() {
+        var source = slip();
+        var components = Arrays.stream(SalaryComponentCode.values()).map(code -> new PayslipComponentSnapshot(
+                PayrollComponentCode.valueOf(code.name()), code.getLabel(), code.getCategory(),
+                switch (code) {
+                    case BASIC -> new BigDecimal("30000.00");
+                    case EMPLOYEE_PF, EMPLOYER_PF -> new BigDecimal("3000.00");
+                    default -> BigDecimal.ZERO;
+                }, ComponentTaxTreatment.TAXABLE, false)).toList();
+        return new PayslipResponse(source.id(), source.payslipId(), source.currency(), source.employer(),
+                source.employee(), source.payPeriod(),
+                components.stream().filter(c -> c.category() == SalaryComponentCategory.FIXED_EARNING
+                        || c.category() == SalaryComponentCategory.VARIABLE_EARNING).toList(),
+                components.stream().filter(c -> c.category() == SalaryComponentCategory.EMPLOYEE_DEDUCTION).toList(),
+                components.stream().filter(c -> c.category() == SalaryComponentCategory.EMPLOYER_CONTRIBUTION).toList(),
+                source.grossEarnings(), source.totalDeductions(), source.netPayableAmount(),
+                source.employerContributionsTotal(), source.netPayableInWords(), source.salaryStructureId(),
+                source.payrollPolicyId(), source.finalizedAt());
     }
 }
