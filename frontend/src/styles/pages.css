@@ -768,8 +768,7 @@
 }
 
 .payroll-run-heading,
-.payroll-employee-heading,
-.payslip-document-heading {
+.payroll-employee-heading {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -777,8 +776,7 @@
 }
 
 .payroll-run-heading p,
-.payroll-employee-heading p,
-.payslip-document-heading p {
+.payroll-employee-heading p {
   margin: 4px 0 0;
   color: var(--color-text-muted);
   font-size: 10px;
@@ -916,31 +914,27 @@
   font-weight: 650;
 }
 
-.payroll-slip-components,
-.payslip-component-columns {
+.payroll-slip-components {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 12px;
 }
 
-.payroll-slip-components section,
-.payslip-component-section {
+.payroll-slip-components section {
   min-width: 0;
   padding: 10px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
 }
 
-.payroll-slip-components h4,
-.payslip-component-section h3 {
+.payroll-slip-components h4 {
   margin: 0 0 7px;
   color: var(--color-text);
   font-size: 11px;
 }
 
-.payroll-slip-components p,
-.payslip-component-row {
+.payroll-slip-components p {
   display: flex;
   justify-content: space-between;
   gap: 8px;
@@ -951,65 +945,14 @@
   font-size: 9px;
 }
 
-.payroll-slip-components p strong,
-.payslip-component-row strong {
+.payroll-slip-components p strong {
   color: var(--color-text);
   white-space: nowrap;
 }
 
-.payroll-net-words,
-.payslip-disclaimer {
+.payroll-net-words {
   color: var(--color-text-muted);
   font-size: 9px;
-}
-
-.payslip-document-heading {
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.payslip-document-heading h2 {
-  margin: 0;
-  color: var(--color-text);
-  font-size: 17px;
-}
-
-.payslip-document-heading > div:last-child {
-  display: grid;
-  gap: 3px;
-  color: var(--color-text-muted);
-  font-size: 9px;
-  text-align: right;
-}
-
-.payslip-document-heading > div:last-child strong {
-  color: var(--color-text);
-}
-
-.payslip-employee-details {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.payslip-employee-details div,
-.payslip-totals div {
-  display: grid;
-  gap: 3px;
-}
-
-.payslip-employee-details span,
-.payslip-totals span {
-  color: var(--color-text-muted);
-  font-size: 9px;
-}
-
-.payslip-employee-details strong,
-.payslip-totals strong {
-  color: var(--color-text);
-  font-size: 10px;
 }
 
 .payslip-employer-identifiers {
@@ -1019,51 +962,6 @@
   padding: 9px 0;
   color: var(--color-text-muted);
   font-size: 9px;
-}
-
-.payslip-component-section > p {
-  color: var(--color-text-muted);
-  font-size: 9px;
-}
-
-.payslip-totals {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 14px;
-  padding: 13px;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-soft);
-}
-
-.payslip-totals .payslip-net strong {
-  font-size: 13px;
-}
-
-.payslip-totals > p {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 10px;
-}
-
-@media print {
-  body * {
-    visibility: hidden;
-  }
-
-  .payslip-document,
-  .payslip-document * {
-    visibility: visible;
-  }
-
-  .payslip-document {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    border: 0;
-    box-shadow: none;
-  }
 }
 
 .attendance-today {
@@ -1678,8 +1576,7 @@
 @media (max-width: 650px) {
   .payroll-run-create form,
   .payroll-component-inputs,
-  .payroll-slip-components,
-  .payslip-component-columns {
+  .payroll-slip-components {
     grid-template-columns: 1fr;
   }
 
@@ -1688,8 +1585,7 @@
   }
 
   .payroll-run-heading,
-  .payroll-employee-heading,
-  .payslip-document-heading {
+  .payroll-employee-heading {
     flex-direction: column;
   }
 
@@ -1706,15 +1602,297 @@
     grid-column: 1 / -1;
   }
 
-  .payslip-employee-details {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.payslip-document {
+  padding: 24px;
+  background: #fff;
+  color: #1c3045;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.payslip-company-heading {
+  padding-bottom: 12px;
+}
+
+.payslip-company-heading h2 {
+  margin: 0 0 5px;
+  color: #1c3045;
+  font-size: 22px;
+}
+
+.payslip-company-heading p,
+.payslip-document-footer p {
+  margin: 3px 0;
+}
+
+.payslip-title-bar,
+.payslip-net-summary > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.payslip-title-bar {
+  padding: 9px;
+  border: 1px solid #cbd5df;
+  background: #f0f4f8;
+}
+
+.payslip-title-bar h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.payslip-title-bar h3 span {
+  margin-left: 8px;
+  font-weight: 500;
+}
+
+.payslip-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 20px;
+  margin: 0;
+  padding: 12px 9px;
+  border: 1px solid #cbd5df;
+  border-top: 0;
+}
+
+.payslip-details > div {
+  display: grid;
+  grid-template-columns: minmax(85px, 0.8fr) minmax(0, 1.2fr);
+  gap: 8px;
+}
+
+.payslip-details dt,
+.payslip-days dt {
+  color: #4a5969;
+}
+
+.payslip-details dd,
+.payslip-days dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.payslip-document .payslip-employer-identifiers {
+  padding: 8px 0;
+  color: #4a5969;
+  font-size: 10px;
+}
+
+.payslip-days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 8px 9px;
+  background: #f0f4f8;
+  border: 1px solid #cbd5df;
+}
+
+.payslip-days > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.payslip-attendance {
+  margin: 8px 0;
+  font-size: 10px;
+  color: #4a5969;
+}
+
+.payslip-document table {
+  width: 100%;
+  margin: 10px 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: inherit;
+}
+
+.payslip-document caption {
+  padding-bottom: 5px;
+  text-align: left;
+  color: #4a5969;
+  font-size: 10px;
+}
+
+.payslip-document th,
+.payslip-document td {
+  padding: 6px 8px;
+  border: 1px solid #cbd5df;
+  text-align: left;
+  vertical-align: top;
+  color: #1c3045;
+  background: #fff;
+}
+
+.payslip-document thead th,
+.payslip-document .payslip-table-total > * {
+  background: #f0f4f8;
+  font-weight: 700;
+}
+
+.payslip-document td:nth-child(even),
+.payslip-document thead th:nth-child(even) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.payslip-amount-col {
+  width: 19%;
+}
+
+.payslip-contribution-table th:last-child,
+.payslip-contribution-table td:last-child {
+  width: 25%;
+}
+
+.payslip-net-summary {
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid #9aafc3;
+  background: #f0f4f8;
+}
+
+.payslip-net-summary > div {
+  font-size: 15px;
+}
+
+.payslip-net-summary p {
+  margin: 5px 0 0;
+}
+
+.payslip-document-footer {
+  padding-top: 8px;
+  border-top: 1px solid #cbd5df;
+  font-size: 10px;
+  color: #4a5969;
+}
+
+@media screen and (max-width: 650px) {
+  .payslip-document {
+    padding: 12px;
+    font-size: 11px;
   }
 
-  .payslip-totals {
+  .payslip-title-bar {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .payslip-details {
     grid-template-columns: 1fr;
   }
 
-  .payslip-totals > p {
-    grid-column: 1;
+  .payslip-document th,
+  .payslip-document td {
+    padding: 5px 4px;
+  }
+
+  .payslip-amount-col {
+    width: 22%;
+  }
+}
+
+@media print {
+  @page payslip {
+    size: A4;
+    margin: 12mm;
+  }
+
+  :root:has(.my-payslips-page) {
+    color-scheme: light;
+    background: #fff;
+  }
+
+  .my-payslips-page {
+    page: payslip;
+  }
+
+  body:has(.my-payslips-page),
+  body:has(.my-payslips-page) .app,
+  body:has(.my-payslips-page) .main,
+  .my-payslips-page,
+  .my-payslips-page .payslip-layout {
+    display: block;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: #fff;
+  }
+
+  body:has(.my-payslips-page) .app > :not(.main),
+  body:has(.my-payslips-page) .main > :not(.my-payslips-page),
+  .my-payslips-page > .page-header,
+  .my-payslips-page .payslip-history {
+    display: none !important;
+  }
+
+  .my-payslips-page .payslip-document {
+    position: static;
+    width: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 9pt;
+    line-height: 1.25;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .payslip-company-heading h2 {
+    font-size: 17pt;
+  }
+
+  .payslip-company-heading {
+    padding-bottom: 8px;
+  }
+
+  .payslip-title-bar,
+  .payslip-days {
+    padding: 6px 8px;
+  }
+
+  .payslip-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 14px;
+    padding: 8px;
+  }
+
+  .payslip-document th,
+  .payslip-document td {
+    padding: 3px 6px;
+  }
+
+  .payslip-document table {
+    margin: 8px 0;
+  }
+
+  .payslip-net-summary {
+    margin: 8px 0;
+    padding: 8px;
+  }
+
+  .payslip-document thead {
+    display: table-header-group;
+  }
+
+  .payslip-document tr,
+  .payslip-title-bar,
+  .payslip-days,
+  .payslip-net-summary,
+  .payslip-document-footer {
+    break-inside: avoid;
   }
 }
