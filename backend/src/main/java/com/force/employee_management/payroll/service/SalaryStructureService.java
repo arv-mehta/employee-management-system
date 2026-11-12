@@ -86,15 +86,24 @@ public class SalaryStructureService {
 
         List<SalaryStructure> existing =
                 salaryStructureRepository.findByEmployeeIdOrderByEffectiveFromDesc(employeeId);
+        LocalDate nextStart = existing.stream()
+                .map(SalaryStructure::getEffectiveFrom)
+                .filter(date -> date.isAfter(effectiveFrom))
+                .min(LocalDate::compareTo)
+                .orElse(null);
         for (SalaryStructure oldStructure : existing) {
+            if (oldStructure.getEffectiveFrom().equals(effectiveFrom)) {
+                throw new BusinessException("A salary structure already starts on this date");
+            }
             if (oldStructure.getEffectiveFrom().isBefore(effectiveFrom)
                     && (oldStructure.getEffectiveTo() == null
                     || !oldStructure.getEffectiveTo().isBefore(effectiveFrom))) {
+                if (nextStart != null) {
+                    throw new BusinessException(
+                            "This date is already covered by a salary structure; choose an uncovered date"
+                    );
+                }
                 oldStructure.setEffectiveTo(effectiveFrom.minusDays(1));
-            } else if (!oldStructure.getEffectiveFrom().isBefore(effectiveFrom)) {
-                throw new BusinessException(
-                        "A salary structure already starts on or after this date; choose a later date"
-                );
             }
         }
 
@@ -105,6 +114,9 @@ public class SalaryStructureService {
         SalaryStructure structure = new SalaryStructure();
         structure.setEmployee(employee);
         structure.setEffectiveFrom(effectiveFrom);
+        if (nextStart != null) {
+            structure.setEffectiveTo(nextStart.minusDays(1));
+        }
         structure.setCreatedBy(actorUsername);
         structure.setComponents(components);
         SalaryStructure saved = salaryStructureRepository.save(structure);

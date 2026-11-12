@@ -155,19 +155,87 @@ class SalaryStructureServiceTest {
     }
 
     @Test
-    void refusesToReplaceExistingFutureStructure() {
+    void fillsGapBeforeEarliestStructureWithoutChangingLaterVersions() {
         SalaryStructure future = new SalaryStructure();
         future.setEmployee(employee);
         future.setEffectiveFrom(LocalDate.of(2026, 9, 1));
         when(employeeRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(employee));
         when(salaryStructureRepository.findByEmployeeIdOrderByEffectiveFromDesc(42L))
                 .thenReturn(List.of(future));
+        when(salaryStructureRepository.save(any(SalaryStructure.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        SalaryStructureResponse response = service.createStructure(
+                42L,
+                request(LocalDate.of(2026, 8, 1), Map.of("BASIC", BigDecimal.ONE)),
+                "admin"
+        );
+
+        assertEquals(LocalDate.of(2026, 8, 31), response.effectiveTo());
+        assertNull(future.getEffectiveTo());
+        assertEquals(LocalDate.of(2026, 9, 1), future.getEffectiveFrom());
+        verify(auditLogService).record(eq("admin"), eq(AuditEntityType.EMPLOYEE), eq(42L),
+                eq("SALARY_STRUCTURE_CREATED"), anyMap());
+    }
+
+    @Test
+    void fillsGapBetweenExistingStructures() {
+        SalaryStructure earlier = new SalaryStructure();
+        earlier.setEffectiveFrom(LocalDate.of(2026, 1, 1));
+        earlier.setEffectiveTo(LocalDate.of(2026, 6, 30));
+        SalaryStructure later = new SalaryStructure();
+        later.setEffectiveFrom(LocalDate.of(2026, 9, 1));
+        when(employeeRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(employee));
+        when(salaryStructureRepository.findByEmployeeIdOrderByEffectiveFromDesc(42L))
+                .thenReturn(List.of(later, earlier));
+        when(salaryStructureRepository.save(any(SalaryStructure.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        SalaryStructureResponse response = service.createStructure(
+                42L, request(LocalDate.of(2026, 7, 1), Map.of("BASIC", BigDecimal.ONE)), "admin");
+
+        assertEquals(LocalDate.of(2026, 8, 31), response.effectiveTo());
+        assertEquals(LocalDate.of(2026, 6, 30), earlier.getEffectiveTo());
+        assertNull(later.getEffectiveTo());
+    }
+
+    @Test
+    void refusesCoveredDateAndDuplicateStartWhenLaterStructureExists() {
+        SalaryStructure earlier = new SalaryStructure();
+        earlier.setEffectiveFrom(LocalDate.of(2026, 1, 1));
+        earlier.setEffectiveTo(LocalDate.of(2026, 8, 31));
+        SalaryStructure future = new SalaryStructure();
+        future.setEffectiveFrom(LocalDate.of(2026, 9, 1));
+        when(employeeRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(employee));
+        when(salaryStructureRepository.findByEmployeeIdOrderByEffectiveFromDesc(42L))
+                .thenReturn(List.of(future, earlier));
 
         assertThrows(BusinessException.class, () -> service.createStructure(
                 42L,
                 request(LocalDate.of(2026, 8, 1), Map.of("BASIC", BigDecimal.ONE)),
                 "admin"
         ));
+        assertThrows(BusinessException.class, () -> service.createStructure(
+                42L, request(LocalDate.of(2026, 9, 1), Map.of("BASIC", BigDecimal.ONE)), "admin"));
+        assertEquals(LocalDate.of(2026, 8, 31), earlier.getEffectiveTo());
+        verify(salaryStructureRepository, never()).save(any());
+    }
+
+    @Test
+    void fillsSingleDayGapAndRejectsDateBeforeJoining() {
+        SalaryStructure future = new SalaryStructure();
+        future.setEffectiveFrom(LocalDate.of(2020, 1, 2));
+        when(employeeRepository.findByIdForUpdate(42L)).thenReturn(Optional.of(employee));
+        when(salaryStructureRepository.findByEmployeeIdOrderByEffectiveFromDesc(42L))
+                .thenReturn(List.of(future));
+        when(salaryStructureRepository.save(any(SalaryStructure.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThrows(BusinessException.class, () -> service.createStructure(
+                42L, request(LocalDate.of(2019, 12, 31), Map.of("BASIC", BigDecimal.ONE)), "admin"));
+        SalaryStructureResponse response = service.createStructure(
+                42L, request(LocalDate.of(2020, 1, 1), Map.of("BASIC", BigDecimal.ONE)), "admin");
+        assertEquals(LocalDate.of(2020, 1, 1), response.effectiveTo());
     }
 
     private SalaryStructureRequest request(LocalDate effectiveFrom, Map<String, BigDecimal> components) {
