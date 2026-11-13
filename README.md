@@ -5,13 +5,14 @@ BuildTrack is an employee-management demo with role-based admin and employee wor
 ## Local development
 
 - Frontend: run `npm install` and `npm run dev` from `frontend/`.
+- Mobile: run `npm ci`, set `EXPO_PUBLIC_API_URL`, then run `npm start` from `mobile/` with Node.js 22.13 or newer. See the [mobile setup guide](./mobile/README.md) for emulator, physical-device, Expo Go, and Android build instructions.
 - Backend: run `mvn spring-boot:run` from `backend/` with Java 21 and PostgreSQL available.
 - The frontend defaults to `http://localhost:8080/api`; set `VITE_API_BASE_URL` to override it.
 - Local development seeds `admin/admin123`, `manager/manager123`, and `employee/employee123`. Do not use these credentials in a hosted environment.
 
 ## GitHub Actions builds
 
-The `Build and test` workflow runs three sequential jobs: quick repository manifest checks, the frontend install/build, then backend tests on Java 21. It runs for pull requests to `main`, pushes to `main` when frontend/backend/workflow files change, and can be started manually from the Actions tab. A failing stage prevents the next stage from running. It does not deploy the app and needs no secrets or paid third-party services. GitHub Actions usage for private repositories is subject to the account's included minutes and storage limits; public repositories use standard hosted runners without a monthly minutes charge.
+The `Build and test` workflow checks repository manifests, builds the frontend, runs mobile lint/type-check/tests and exports the Android JavaScript bundle, then runs backend tests on Java 21. It runs for pull requests to `main` or `development/mobile`, pushes to either branch when frontend/backend/mobile/workflow files change, and can be started manually from the Actions tab. A failing stage prevents dependent stages from running. It does not deploy the app and needs no secrets or paid third-party services. GitHub Actions usage for private repositories is subject to the account's included minutes and storage limits; public repositories use standard hosted runners without a monthly minutes charge.
 
 ## Free demo deployment
 
